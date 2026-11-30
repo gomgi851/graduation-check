@@ -114,7 +114,8 @@ select {
 
 .bar { display: flex; gap: 2px; height: 6px; overflow: hidden; border-radius: var(--radius-s); background: #e6e9ed; }
 .bar span { background: var(--c); transition: width .3s; }
-.totalbar { height: 20px; }
+.totalbar { height: 20px; gap: 0; }
+.totalbar span { background: #2b5fd0; }
 
 /* 분류별 현황 */
 .overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 32px; padding-bottom: 56px; }
