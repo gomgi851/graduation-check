@@ -114,8 +114,10 @@ function courseRow(c){
  row.type='button';
  row.dataset.course=c.id;
  row.setAttribute('aria-label',`${c.name}, ${c.category}, ${fmt(c.credits)}학점${excluded?' (취득 학점에서 제외)':''}, 성적 ${c.grade}${c.seasonal?', 계절학기':''}. 수정`);
- const name=el('span',c.name,'coursename');
+ const name=el('span',undefined,'coursename'),text=el('span',c.name,'coursetitle');
+ name.title=c.name;
  if(c.seasonal)name.append(el('span','계절','seasonmark'));
+ name.append(text);
  row.append(el('span',categoryLabel(c.category),'tag'),name,el('span',fmt(c.credits),'coursecredits'),el('span',c.grade,'coursegrade'));
  row.onclick=()=>openEdit(c);
  item.append(row);

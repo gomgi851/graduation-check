@@ -174,8 +174,9 @@ select {
   font-weight: 700;
   text-align: center;
 }
-.coursename { line-height: 1.35; overflow-wrap: anywhere; }
-.seasonmark { margin-left: 6px; color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
+.coursename { display: flex; align-items: center; gap: 6px; min-width: 0; line-height: 1.35; }
+.coursetitle { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seasonmark { flex-shrink: 0; color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
 .coursecredits { text-align: center; color: var(--muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
 .excluded .coursecredits { text-decoration: line-through; }
 .coursegrade { font-weight: 800; text-align: right; }
