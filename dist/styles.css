@@ -1,0 +1,261 @@
+/*
+ * 색은 과목 분류에만 쓴다. 버튼·글자·선은 무채색.
+ * 글자 크기와 모서리는 아래 값만 사용하고, 규칙은 덮어쓰지 말고 해당 위치에서 고친다.
+ */
+@font-face {
+  font-family: "NanumSquareNeo";
+  src: url("fonts/NanumSquareNeo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --ink: #191c22;
+  --muted: #626873;
+  --line: #dfe2e7;
+  --soft: #f1f3f5;
+  --paper: #fff;
+  --danger: #b3261e;
+
+  --major: #2b5fd0;
+  --msc: #8145b8;
+  --core: #17804f;
+  --general: #c27a0a;
+
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 18px;
+  --text-xl: 24px;
+  --text-hero: clamp(52px, 7vw, 80px);
+
+  --radius-s: 4px;
+  --radius-l: 10px;
+  --gutter: clamp(16px, 3vw, 40px);
+
+  font: 400 var(--text-m)/1.5 "NanumSquareNeo", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+/* 분류 색: --c 하나로 막대와 이름표를 함께 칠한다 */
+.cat-major { --c: var(--major); }
+.cat-msc { --c: var(--msc); }
+.cat-core { --c: var(--core); }
+.cat-general { --c: var(--general); }
+
+/* 기본 */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body, h1, h2, h3, h4, p, dl, dd, ul, fieldset { margin: 0; }
+ul, fieldset { padding: 0; border: 0; list-style: none; }
+fieldset { min-width: 0; }
+h2 { font-size: var(--text-l); font-weight: 800; }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.note { color: var(--muted); word-break: keep-all; }
+
+.button {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.button:hover { background: var(--soft); }
+.button.primary { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.button.primary:hover { background: #3a3f49; }
+.button.danger { color: var(--danger); }
+.button.quiet { border-color: transparent; color: var(--muted); }
+
+input:not([type="checkbox"], [type="radio"]),
+select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #a9afb9;
+  border-radius: var(--radius-s);
+  background: var(--paper);
+}
+select {
+  padding-right: 32px;
+  appearance: none;
+  background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23626873' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;
+}
+
+/* 상단 */
+.topbar, main, footer { max-width: 1680px; margin: 0 auto; padding-inline: var(--gutter); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 16px; }
+.brand { font-size: var(--text-l); font-weight: 800; white-space: nowrap; }
+.topactions { display: flex; gap: 8px; }
+
+/* 남은 학점 */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 24px 40px;
+  padding-block: 32px;
+}
+.hero h1 { font-size: var(--text-l); font-weight: 700; word-break: keep-all; }
+.hero h1 strong { display: block; font-size: var(--text-hero); font-weight: 900; line-height: 1.15; letter-spacing: -.03em; }
+.hero h1 small { margin-left: 6px; font-size: var(--text-xl); font-weight: 800; letter-spacing: 0; }
+.hero h1.message { font-size: var(--text-xl); font-weight: 800; }
+.hero .note { margin-top: 6px; }
+.gpa { display: flex; gap: 32px; }
+.gpa dt { color: var(--muted); font-size: var(--text-s); }
+.gpa dd { color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
+.gpa dd strong { color: var(--ink); font-size: var(--text-xl); font-weight: 800; font-variant-numeric: tabular-nums; }
+.total { grid-column: 1 / -1; }
+.total p { margin-bottom: 8px; font-weight: 700; }
+
+.bar { display: flex; gap: 2px; height: 6px; overflow: hidden; border-radius: var(--radius-s); background: #e6e9ed; }
+.bar span { background: var(--c); transition: width .3s; }
+.totalbar { height: 20px; }
+
+/* 분류별 현황 */
+.overview { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 32px; padding-bottom: 56px; }
+.categoryhead { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; min-height: 26px; }
+.categoryhead h2 { font-size: var(--text-m); }
+.status { color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
+.status.done { padding: 2px 8px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--c) 75%, black); color: var(--paper); font-weight: 700; }
+.numbers { margin-block: 2px 8px; color: var(--muted); }
+.numbers strong { color: var(--ink); font-size: var(--text-xl); font-weight: 800; }
+
+/* 과목 목록 */
+.listhead { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 8px; }
+.listhead h2 { font-size: var(--text-xl); }
+#count { color: var(--muted); font-weight: 400; }
+.filters { display: flex; flex-wrap: wrap; gap: 4px; }
+.filter { min-height: 36px; padding: 6px 12px; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); }
+.filter:hover { background: var(--soft); }
+.filter[aria-pressed="true"] { background: var(--soft); color: var(--ink); font-weight: 800; }
+.sortcontrol { display: flex; align-items: center; gap: 8px; margin-left: auto; white-space: nowrap; }
+
+/* 학년이 열, 학기가 행. subgrid로 같은 학기의 시작 위치를 맞춘다. */
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; margin-top: 24px; }
+.year { display: grid; grid-template-rows: subgrid; grid-row: span 3; min-width: 0; }
+.yearhead, .semesterhead { display: flex; align-items: center; gap: 8px; }
+.yearhead { padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+.yearhead h3 { font-size: var(--text-l); font-weight: 800; }
+.yearhead span, .semesterhead span { color: var(--muted); font-size: var(--text-s); }
+.yearhead span { margin-left: auto; }
+.semester { min-width: 0; padding-bottom: 28px; }
+.semesterhead { min-height: 48px; }
+.semesterhead h4 { font-size: var(--text-m); font-weight: 800; }
+.semesteradd { min-height: 36px; margin: 0 -8px 0 auto; padding: 4px 8px; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); font-size: var(--text-s); font-weight: 700; }
+.semesteradd:hover { background: var(--soft); color: var(--ink); }
+.semesterempty { color: var(--muted); font-size: var(--text-s); }
+
+.course {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  text-align: left;
+}
+.course:hover { background: var(--soft); }
+.course:focus-visible { outline-offset: -2px; }
+.tag {
+  padding: 2px 0;
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--c) 13%, white);
+  color: color-mix(in srgb, var(--c) 70%, black);
+  font-size: var(--text-s);
+  font-weight: 700;
+  text-align: center;
+}
+.coursename { line-height: 1.35; overflow-wrap: anywhere; }
+.seasonmark { margin-left: 6px; color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
+.coursecredits { color: var(--muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
+.excluded .coursecredits { text-decoration: line-through; }
+.coursegrade { font-weight: 800; text-align: right; }
+.unassigned { max-width: 640px; padding-bottom: 28px; }
+.unassigned .note { margin-block: 4px 12px; }
+
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 32px;
+  flex-wrap: wrap;
+  padding-block: 24px 40px;
+  color: var(--muted);
+  font-size: var(--text-s);
+  word-break: keep-all;
+}
+.footactions { display: flex; gap: 8px; }
+
+/* 입력창 */
+dialog {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius-l);
+  color: var(--ink);
+}
+dialog::backdrop { background: rgb(25 28 34 / .5); }
+dialog h2 { margin-bottom: 16px; }
+.field { margin-bottom: 16px; }
+.field label, .field legend { display: block; margin-bottom: 6px; padding: 0; font-size: var(--text-s); font-weight: 700; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.field .choice { position: relative; margin: 0; }
+.choice input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.choice span { display: grid; place-items: center; min-height: 42px; border: 1px solid #a9afb9; border-radius: var(--radius-s); font-size: var(--text-m); }
+.choice input:checked + span { border-color: transparent; background: color-mix(in srgb, var(--c) 75%, black); color: var(--paper); }
+.choice input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.check { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
+.formstatus { min-height: 24px; margin-block: 4px 8px; color: var(--muted); font-size: var(--text-s); overflow-wrap: anywhere; }
+.dialogactions { display: flex; flex-wrap: wrap; gap: 8px; }
+.dialogactions .quiet { margin-left: auto; }
+.goalfield { display: grid; grid-template-columns: 1fr 112px auto; align-items: center; gap: 10px; padding-block: 8px; border-top: 1px solid var(--line); }
+#goalfields { margin-block: 16px 20px; }
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  display: none;
+  max-width: calc(100% - 32px);
+  padding: 12px 20px;
+  transform: translateX(-50%);
+  border-radius: var(--radius-s);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+@media (max-width: 1100px) {
+  .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 800px) {
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 40px; }
+}
+@media (max-width: 600px) {
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 16px 28px; }
+  .overview { column-gap: 20px; }
+  .board { grid-template-columns: minmax(0, 1fr); }
+  .sortcontrol { margin-left: 0; }
+  .filter { padding-inline: 10px; }
+  dialog { padding: 20px; }
+}
+/* 터치 화면: 누르는 영역을 키우고, 입력할 때 iOS가 화면을 확대하지 않게 한다. */
+@media (pointer: coarse) {
+  .button, .filter, .semesteradd, .course { min-height: 44px; }
+  input:not([type="checkbox"], [type="radio"]), select { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

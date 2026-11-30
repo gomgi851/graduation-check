@@ -1,149 +1,104 @@
-<!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>졸업 체크</title><link rel="preload" href="fonts/NanumSquareNeo.woff2" as="font" type="font/woff2" crossorigin><style>
-@font-face{font-family:"NanumSquareNeo";src:url("fonts/NanumSquareNeo.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>졸업 체크</title>
+<link rel="preload" href="fonts/NanumSquareNeo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <p class="brand">졸업 체크</p>
+  <div class="topactions">
+    <button type="button" class="button" id="opengoals">졸업 기준</button>
+    <button type="button" class="button primary" id="add">과목 추가</button>
+  </div>
+</header>
 
-:root{font-family:"NanumSquareNeo",-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo',sans-serif;color:#17233c;background:#f5f7fa;font-size:16px}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}header{height:76px;background:white;border-bottom:1px solid #e3e7ee;display:flex;align-items:center;justify-content:space-between;padding:0 5vw}.brand{font-size:23px;font-weight:800;letter-spacing:-1px}.brand b{color:#3458d4;margin-right:10px}header span{font-size:14px;color:#67748b}main{max-width:1240px;margin:auto;padding:45px 32px}h1{font-size:32px;letter-spacing:-1.5px;margin:0 0 12px}p{color:#67748b;line-height:1.6;margin:0}h2{font-size:20px;margin:0 0 22px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px}.pill{color:#3458d4;background:#e8edff;padding:9px 14px;border-radius:20px;font-size:14px}.overview{display:grid;grid-template-columns:1fr 1fr 1fr;background:white;border:1px solid #e1e6ee;border-radius:16px;margin-bottom:32px}.category{padding:26px 30px}.category+ .category{border-left:1px solid #e1e6ee}.cathead{display:flex;justify-content:space-between;font-weight:700}.status{font-size:14px;color:#68758c;font-weight:400}.numbers{font-size:36px;font-weight:750;margin:23px 0 14px}.numbers small{font-size:16px;font-weight:400;color:#778299}.bar{height:7px;background:#edf0f6;border-radius:10px;overflow:hidden}.bar div{height:100%;background:#3458d4;transition:width .35s}.goal{margin-top:20px;display:flex;align-items:center;gap:9px;color:#67748b;font-size:14px}.goal input{width:80px;padding:6px 8px}.workspace{display:grid;grid-template-columns:310px 1fr;gap:32px}.entry{background:white;border:1px solid #e1e6ee;border-radius:16px;padding:26px;height:fit-content}label{display:block;font-size:14px;font-weight:600;margin:0 0 9px}input,select{width:100%;background:white;border:1px solid #d8deea;border-radius:8px;padding:12px;color:#17233c;min-height:44px}input:focus,select:focus{outline:2px solid #a6b8ff;outline-offset:1px}select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%2367748b' stroke-width='1.6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}.field{margin-bottom:19px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.primary{border:0;background:#3458d4;color:white;padding:13px 18px;border-radius:8px;font-weight:650;width:100%;transition:background .15s,transform .15s}.primary:hover{background:#2344b7;transform:translateY(-1px)}.secondary{border:1px solid #d8deea;background:white;border-radius:8px;padding:9px 13px;color:#53617a;font-size:14px}.hint{font-size:13px;margin-top:16px}.listhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.listhead h2{margin:0}.filters{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}.filter{border:0;background:transparent;color:#68758c;padding:8px 13px;border-radius:7px;font-size:14px}.filter.active{background:#e5ebfd;color:#2c4fc6;font-weight:700}.tablewrap{overflow:auto;background:white;border:1px solid #e1e6ee;border-radius:12px}table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font-size:14px}th{background:#fafbfe;color:#778299;font-weight:500;padding:15px}td{border-top:1px solid #edf0f5;padding:17px 15px}td:first-child{font-weight:650}.empty{text-align:center;padding:64px 20px}.empty strong{display:block;font-size:18px;margin-bottom:10px}.actions button{border:0;background:transparent;color:#66748b;font-size:13px;padding:4px 6px}.actions button:hover{color:#3458d4}.foot{font-size:13px;color:#7b879b;margin-top:18px;line-height:1.7}.toolbar{display:flex;gap:8px;margin-top:28px}.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:#17233c;color:white;padding:12px 22px;border-radius:9px;display:none;font-size:14px}.save{color:#3458d4;font-size:13px}#cancel{margin-top:9px;width:100%}@media(max-width:850px){main{padding:30px 18px}.workspace{grid-template-columns:1fr}.overview{grid-template-columns:1fr}.category+.category{border-left:0;border-top:1px solid #e1e6ee}.category{padding:22px}.top{align-items:flex-start;gap:14px}.top .pill{white-space:nowrap}.numbers{margin:12px 0}.entry{padding:22px}header{padding:0 20px}header span{font-size:12px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+<main>
+  <section class="hero" aria-labelledby="headline">
+    <div>
+      <h1 id="headline"></h1>
+      <p class="note" id="note"></p>
+    </div>
+    <dl class="gpa" id="gpaoverview" aria-label="4.5 만점 평점"></dl>
+    <div class="total">
+      <p id="totaltext"></p>
+      <div class="bar totalbar" id="totalbar" aria-hidden="true"></div>
+    </div>
+  </section>
 
-.yearblock{margin:0 0 30px}.yearheading{display:flex;justify-content:space-between;align-items:center;margin:0 0 13px}.yearheading h3{font-size:19px;margin:0}.yearheading span{font-size:14px;color:#67748b}.semesters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.semester{min-width:0;background:white;border:1px solid #e1e6ee;border-radius:12px;overflow:hidden}.semesterhead{display:flex;align-items:center;justify-content:space-between;padding:15px;border-bottom:1px solid #e7ebf2;background:#fafbfe;gap:8px}.semesterhead h4{font-size:16px;margin:0}.semesterhead span{font-size:13px;color:#67748b}.course{padding:16px;border-bottom:1px solid #edf0f5}.course:last-child{border-bottom:0}.coursename{font-weight:650;overflow-wrap:anywhere;margin-bottom:10px}.coursebottom{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}.coursemeta{font-size:13px;color:#67748b;line-height:1.7}.semesterempty{padding:24px 14px;color:#7b879b;font-size:14px;text-align:center}.semesteradd{border:0;border-top:1px solid #edf0f5;background:white;width:100%;padding:12px;color:#3458d4;font-size:14px}.semesteradd:hover{background:#f5f7ff}.unassigned{margin-top:28px}.unassigned>p{font-size:14px;margin-bottom:14px}.workspace>section{min-width:0}@media(max-width:520px){.semesters{gap:8px}.semesterhead{padding:12px 10px;flex-wrap:wrap}.course{padding:12px 10px}.coursebottom{display:block}.actions{margin-top:8px}.top{display:block}.pill{display:inline-block;margin-top:15px}.listhead{align-items:flex-start;gap:10px}.save{max-width:110px;text-align:right}}
+  <section class="overview" id="overview" aria-label="분류별 이수 현황"></section>
 
-/* Compact single-line course records; narrow semester panels scroll horizontally. */
-.semester{overflow-x:auto}
-.course{display:grid;grid-template-columns:minmax(120px,1fr) max-content max-content;align-items:center;gap:12px;min-width:410px;padding:10px 14px}
-.coursename{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;font-size:14px}
-.coursebottom{display:contents}
-.coursemeta{white-space:nowrap;font-size:14px;line-height:1.5}
-.course .actions{display:flex;align-items:center;gap:2px;margin:0;white-space:nowrap}
-.course .actions button{font-size:14px;padding:7px 4px}
-@media(max-width:520px){.course{padding:8px 10px;gap:10px}}
+  <section aria-labelledby="listtitle">
+    <div class="listhead">
+      <h2 id="listtitle">이수 과목 <span id="count">0</span></h2>
+      <div class="filters" id="filters" role="group" aria-label="분류 필터"></div>
+      <div class="sortcontrol">
+        <label for="sort">정렬</label>
+        <select id="sort"><option value="category">분류순</option><option value="registered">등록순</option><option value="name">과목명순</option></select>
+      </div>
+    </div>
+    <p class="note" id="listhint">과목을 누르면 수정하거나 삭제할 수 있어요.</p>
+    <div class="board" id="yeargroups"></div>
+    <div id="unassigned"></div>
+  </section>
+</main>
 
-.totaloverview{background:#17233c;color:white;border-radius:14px;padding:23px 28px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.totaloverview h2{margin:0 0 8px;font-size:18px}.totaloverview p{color:#c4cede;font-size:14px}.totalnumbers{font-size:30px;font-weight:700;white-space:nowrap}.totalnumbers small{font-size:16px;color:#c4cede;font-weight:400}.totaloverview .goal{margin:0;color:white}.totaloverview input{width:90px}.totaloverview label{white-space:nowrap}
+<footer>
+  <div>
+    <p>필수 과목·재수강·중복 인정 같은 학교별 세부 규정은 판정하지 않아요. 학교 기준을 따로 확인하세요.</p>
+    <p>기록은 이 브라우저에만 저장돼요. 다른 기기로 옮기거나 보관하려면 내보내기를 사용하세요.</p>
+  </div>
+  <div class="footactions">
+    <button type="button" class="button" id="export">기록 내보내기</button>
+    <button type="button" class="button" id="import">기록 불러오기</button>
+    <input type="file" accept="application/json,.json" id="file" hidden>
+  </div>
+</footer>
 
-.gpaoverview{display:flex;align-items:center;gap:38px;flex-wrap:wrap;padding:18px 26px;background:white;border:1px solid #e1e6ee;border-radius:14px;margin-bottom:18px}.gpaitem{display:flex;align-items:baseline;gap:16px}.gpaitem h2{font-size:16px;margin:0}.gpanumber{white-space:nowrap}.gpanumber strong{font-size:28px;color:#3458d4}.gpanumber span{font-size:14px;color:#67748b}.gpanote{width:100%;font-size:14px;color:#67748b;line-height:1.6;margin-top:-22px}@media(max-width:520px){.gpaoverview{padding:16px;gap:18px}.gpaitem{gap:10px}.gpanote{margin-top:0}}
+<dialog id="coursedialog" aria-labelledby="formtitle">
+  <form id="courseform">
+    <h2 id="formtitle">과목 추가</h2>
+    <div class="field">
+      <label for="name">과목명</label>
+      <input id="name" required maxlength="100" placeholder="예: 기초프로그래밍" autocomplete="off">
+    </div>
+    <fieldset class="field">
+      <legend>분류</legend>
+      <div class="choices" id="categories"></div>
+    </fieldset>
+    <div class="pair">
+      <div class="field"><label for="year">수강 학년</label><select id="year"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option><option value="">미지정</option></select></div>
+      <div class="field"><label for="semester">수강 학기</label><select id="semester"><option value="1">1학기</option><option value="2">2학기</option><option value="">미지정</option></select></div>
+      <div class="field"><label for="credits">학점</label><input id="credits" type="number" min="0.5" max="30" step="0.5" value="3" required></div>
+      <div class="field"><label for="grade">성적</label><select id="grade"></select></div>
+    </div>
+    <label class="check"><input type="checkbox" id="seasonal"> 계절학기 과목</label>
+    <p class="formstatus" id="formstatus" role="status"></p>
+    <div class="dialogactions">
+      <button class="button primary" id="submit">추가</button>
+      <button class="button" id="more" value="more">저장 후 계속 추가</button>
+      <button type="button" class="button danger" id="delete" hidden>삭제</button>
+      <button type="button" class="button quiet" id="cancel">닫기</button>
+    </div>
+  </form>
+</dialog>
 
-.overview{grid-template-columns:repeat(4,minmax(0,1fr))}.category{padding:23px 20px}.cathead{align-items:center;gap:6px;flex-wrap:wrap}.categorybadge{display:inline-flex;align-items:center;white-space:nowrap;border-radius:5px;padding:3px 7px;font-size:14px;font-weight:650;line-height:1.5}.badge-0{color:#216344;background:#e5f4eb}.badge-1{color:#865412;background:#fff1d9}.badge-2{color:#6b4095;background:#f0e8fa}.badge-3{color:#2d50a5;background:#e8efff}.coursemeta{display:flex;align-items:center;gap:9px}.course{border-left:3px solid transparent}.category-0{border-left-color:#69ad85}.category-1{border-left-color:#d7a04c}.category-2{border-left-color:#a184c2}.category-3{border-left-color:#6c8ddd}
-@media(max-width:1000px) and (min-width:851px){.overview{grid-template-columns:repeat(2,minmax(0,1fr))}.category:nth-child(3){border-left:0}.category:nth-child(n+3){border-top:1px solid #e1e6ee}}
-@media(max-width:850px){.overview{grid-template-columns:1fr}.category{padding:22px}}
+<dialog id="goalsdialog" aria-labelledby="goalstitle">
+  <form id="goalsform">
+    <h2 id="goalstitle">졸업 기준</h2>
+    <p class="note">학교 졸업 요건에 나온 학점을 입력하세요. 모르는 칸은 비워 두세요.</p>
+    <div id="goalfields"></div>
+    <div class="dialogactions">
+      <button class="button primary">저장</button>
+      <button type="button" class="button quiet" id="cancelgoals">닫기</button>
+    </div>
+  </form>
+</dialog>
 
-/* Keep category, credits, grade and actions in identical columns on every row. */
-.course{grid-template-columns:minmax(120px,1fr) 170px 76px;column-gap:10px;min-width:430px}
-.coursemeta{display:grid;grid-template-columns:76px 48px 30px;gap:8px;align-items:center}
-.coursemeta .categorybadge{justify-self:stretch;justify-content:center;padding-left:4px;padding-right:4px}
-.coursecredits{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.coursegrade{text-align:center;font-variant-numeric:tabular-nums}
-.course .actions{display:grid;grid-template-columns:1fr 1fr;gap:2px}
-.course .actions button{white-space:nowrap;padding-left:0;padding-right:0}
-
-/* Fit rows to their panel rather than imposing a scrollable minimum width. */
-.workspace>section:last-child{container-type:inline-size}
-.semester{overflow-x:visible;overflow:hidden}
-.course{min-width:0;width:100%;grid-template-columns:minmax(0,1fr) 114px 64px;gap:8px;padding:9px 12px}
-.coursename{min-width:0}
-.coursemeta{min-width:0;grid-template-columns:44px 32px 26px;gap:6px}
-.course .actions{min-width:0}
-.coursemeta .categorybadge{font-size:14px;padding:3px 2px}
-@container(max-width:760px){.semesters{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){.course{padding:8px;gap:6px}.semesters{grid-template-columns:minmax(0,1fr)}}
-
-/* Dense semester list without changing the aligned columns. */
-.semesterhead{padding:10px 12px}
-.course{padding:3px 12px;min-height:32px}
-.coursename,.coursemeta{line-height:1.4}
-.coursemeta .categorybadge{padding:1px 2px;line-height:1.4}
-.course .actions button{padding:3px 0;line-height:1.4}
-.semesteradd{padding:8px 12px;line-height:1.4}
-.yearblock{margin-bottom:22px}
-@media(max-width:520px){.course{padding:3px 8px}.semesterhead{padding:9px 10px}}
-
-.listcontrols{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.listcontrols .filters{margin:0}.sortcontrol{display:flex;align-items:center;gap:8px;margin-left:auto}.sortcontrol label{font-size:14px;font-weight:500;margin:0;white-space:nowrap}.sortcontrol select{width:114px;min-height:36px;padding:7px 28px 7px 10px;font-size:14px}
-
-/* Four academic years across, two semester rows; entry form above the board. */
-main{max-width:1800px;padding-left:24px;padding-right:24px}
-.workspace{display:flex;flex-direction:column;gap:24px}
-.workspace>section:last-child{container-type:normal}
-.entry{padding:18px 20px}
-.entry h2{font-size:18px;margin-bottom:14px}
-#courseform{display:grid;grid-template-columns:minmax(180px,2fr) repeat(5,minmax(80px,1fr)) auto;gap:12px;align-items:end}
-#courseform>.row{display:contents}
-#courseform .field{margin:0;min-width:0}
-#courseform .primary{width:auto;white-space:nowrap;min-height:44px}
-#courseform #cancel{grid-column:1/-1;width:auto;justify-self:end;margin:0}
-.entry .hint{margin-top:10px;font-size:13px}
-.entry .hint br{display:none}
-#yeargroups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:stretch}
-.yearblock{display:grid;grid-template-rows:subgrid;grid-row:span 3;gap:12px;margin:0;min-width:0}
-.yearheading{margin:0}
-.semesters{display:contents}
-.semester{align-self:stretch;display:flex;flex-direction:column}
-.semesteradd{margin-top:auto}
-.unassigned{grid-column:1/-1}
-@media(max-width:1150px){#courseform{grid-template-columns:repeat(4,minmax(0,1fr))}#courseform .field:first-child{grid-column:span 2}#courseform .primary{grid-column:span 2}#yeargroups{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:640px){main{padding-left:14px;padding-right:14px}.entry{padding:16px}#courseform{grid-template-columns:repeat(2,minmax(0,1fr))}#courseform .primary{grid-column:1/-1}#yeargroups{grid-template-columns:minmax(0,1fr)}.yearblock{grid-template-rows:auto auto auto}.semesters{display:contents}}
-
-/* Compact summary on the left, course entry on the right. */
-.cockpit{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(380px,1fr);gap:18px;align-items:stretch;margin-bottom:24px}
-.summarypanel{min-width:0;display:flex;flex-direction:column;gap:12px}
-.summarypanel .gpaoverview{padding:12px 16px;margin:0;gap:12px 26px;flex:0 0 auto}
-.summarypanel .gpaitem{gap:10px}.summarypanel .gpaitem h2{font-size:14px}.summarypanel .gpanumber strong{font-size:24px}.summarypanel .gpanote{width:auto;margin:0;font-size:14px}
-.summarypanel .overview{grid-template-columns:repeat(5,minmax(0,1fr));margin:0;flex:1}
-.summarypanel .category{padding:14px 12px;border-top:0;border-left:1px solid #e1e6ee;min-width:0}
-.summarypanel .category:first-child{border-left:0}
-.summarypanel .cathead{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:52px}
-.summarypanel .status{font-size:14px;white-space:nowrap}.totallabel{font-size:14px;font-weight:700;line-height:27px;white-space:nowrap}
-.summarypanel .numbers{font-size:28px;margin:10px 0;white-space:nowrap}.summarypanel .numbers small{font-size:14px}
-.summarypanel .goal{margin-top:12px;gap:6px;flex-wrap:wrap}.summarypanel .goal input{width:64px;min-height:32px;padding:5px 7px}.summarypanel .goal label{font-size:14px}
-.totalcategory{background:#f0f4ff;border-radius:0 15px 15px 0}
-.cockpit .entry{padding:16px;min-width:0}
-.cockpit #courseform{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.cockpit #courseform .field:first-child{grid-column:span 2}
-.cockpit #courseform .primary{grid-column:auto;padding:10px 8px;font-size:14px}
-.cockpit #courseform input,.cockpit #courseform select{padding-top:10px;padding-bottom:10px}
-.cockpit .entry .hint{font-size:13px;line-height:1.5}
-@media(max-width:1200px){.cockpit{grid-template-columns:minmax(0,1fr)}.summarypanel .gpaoverview{gap:14px 26px}.summarypanel .cathead{min-height:0;flex-direction:row}.cockpit #courseform{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:640px){.summarypanel .overview{grid-template-columns:repeat(2,minmax(0,1fr))}.summarypanel .category{border-top:1px solid #e1e6ee}.summarypanel .category:nth-child(-n+2){border-top:0}.summarypanel .category:nth-child(odd){border-left:0}.summarypanel .totalcategory{grid-column:1/-1;border-radius:0 0 15px 15px}.summarypanel .cathead{min-height:0}.cockpit #courseform{grid-template-columns:repeat(2,minmax(0,1fr))}.cockpit #courseform .primary{grid-column:1/-1}}
-
-/* Explicit form areas prevent nested row selectors from shifting fields. */
-.cockpit{align-items:start;gap:20px}
-.summarypanel .overview{flex:none}
-.summarypanel .category{padding:16px 12px}
-.summarypanel .cathead{min-height:48px}
-.summarypanel .numbers{margin:8px 0 12px;font-size:28px}
-.summarypanel .goal{display:grid;grid-template-columns:1fr 58px;gap:4px;margin-top:14px}
-.summarypanel .goal input{width:58px;min-height:32px;border-radius:6px}
-.summarypanel .goal label{white-space:nowrap}
-.cockpit .entry{padding:18px 20px;border-radius:14px}
-.cockpit .entry h2{margin:0 0 14px;font-size:17px}
-.cockpit #courseform{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-areas:'name name name name name' 'category year semester credits grade' 'submit submit submit submit submit';gap:12px 8px}
-.cockpit #courseform .field{grid-column:auto}
-.cockpit #courseform .field:has(#name){grid-area:name}
-.cockpit #courseform .field:has(#category){grid-area:category}
-.cockpit #courseform .field:has(#year){grid-area:year}
-.cockpit #courseform .field:has(#semester){grid-area:semester}
-.cockpit #courseform .field:has(#credits){grid-area:credits}
-.cockpit #courseform .field:has(#grade){grid-area:grade}
-.cockpit #courseform .field label{font-size:14px;margin-bottom:6px;color:#53617a;font-weight:500}
-.cockpit #courseform input,.cockpit #courseform select{min-height:38px;height:38px;padding:8px;font-size:14px;border-radius:7px}
-.cockpit #courseform select{padding-right:24px;background-position:right 6px center}
-.cockpit #courseform .primary{grid-area:submit;min-height:36px;padding:9px;line-height:1.3;border-radius:7px}
-.cockpit #courseform #cancel{grid-column:1/-1}
-.cockpit .entry .hint{margin:10px 0 0;color:#778299}
-@media(max-width:1200px){.summarypanel .cathead{min-height:48px;flex-direction:column}}
-@media(max-width:640px){.cockpit .entry{padding:16px}.cockpit #courseform{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:'name name name name name name' 'category category year year semester semester' 'credits credits credits grade grade grade' 'submit submit submit submit submit submit'}.summarypanel .goal{grid-template-columns:auto 58px;justify-content:start}}
-
-.entryheading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.cockpit .entryheading h2{margin:0}.seasonaltoggle{border:1px solid #d5dce8;border-radius:6px;background:#fff;color:#66748b;padding:5px 12px;font-size:14px;font-weight:650;min-height:30px}.seasonaltoggle[aria-pressed="true"]{background:#465166;border-color:#465166;color:white}.seasonaltoggle:focus-visible{outline:2px solid #3458d4;outline-offset:2px}.course.seasonalcourse{background:#e9edf3}.course.seasonalcourse .coursename::after{content:' · 계절';font-size:12px;font-weight:400;color:#68758c}
-
-header{height:auto;min-height:72px;padding:0 24px}
-.headerline{display:flex;align-items:center;gap:26px;max-width:1752px;width:100%;margin:auto;padding:18px 0}
-.headerline .brand{flex-shrink:0;font-size:22px}
-.headerline h1{font-size:22px;letter-spacing:-.8px;margin:0;font-weight:650}
-.headerline .pill{margin:0 0 0 auto;font-size:14px;color:#3458d4;white-space:nowrap}
-main{padding-top:24px}
-@media(max-width:640px){header{padding:0 14px}.headerline{gap:10px;flex-wrap:wrap;padding:14px 0}.headerline .brand{font-size:18px}.headerline h1{font-size:16px}.headerline .pill{font-size:13px;padding:6px 9px}main{padding-top:16px}}
-
-/* Prioritize course names; category remains in the colored edge and tooltip. */
-.course{grid-template-columns:minmax(0,1fr) 52px 50px;gap:6px}
-.coursemeta{grid-template-columns:22px 26px;gap:4px}
-.course .actions{grid-template-columns:24px 24px;gap:2px}
-.course .actions button{display:flex;align-items:center;justify-content:center;width:24px;height:24px;min-height:0;padding:4px;border-radius:4px;color:#8a94a5}
-.course .actions button:hover{color:#53617a;background:#edf0f5}
-.course .actions button:focus-visible{outline:2px solid #3458d4;outline-offset:1px}
-.course .actions svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-</style><header><div class="headerline"><div class="brand"><b>◧</b>졸업 체크</div><h1>졸업까지, 얼마나 남았을까?</h1><span class="pill" id="overall">기준 설정 필요</span></div></header><main><div class="cockpit"><div class="summarypanel"><section class="gpaoverview" id="gpaoverview" aria-label="4.5 만점 평점"></section><section class="overview" id="overview" aria-label="분류별 졸업 기준"></section></div><section class="entry"><div class="entryheading"><h2 id="formtitle">과목 추가</h2><button type="button" id="seasonal" class="seasonaltoggle" aria-pressed="false" aria-label="계절학기 과목으로 입력">계절</button></div><form id="courseform"><div class="field"><label for="name">과목명</label><input id="name" required maxlength="100" placeholder="예: 기초프로그래밍"></div><div class="field"><label for="category">분류</label><select id="category"><option value="공통교양">공교</option><option value="일반교양">일교</option><option>MSC</option><option>전공</option></select></div><div class="row"><div class="field"><label for="year">수강 학년</label><select id="year"><option value="1">1학년</option><option value="2">2학년</option><option value="3">3학년</option><option value="4">4학년</option><option value="5">5학년</option><option value="6">6학년</option><option value="">미지정</option></select></div><div class="field"><label for="semester">수강 학기</label><select id="semester"><option value="1">1학기</option><option value="2">2학기</option><option value="">미지정</option></select></div></div><div class="row"><div class="field"><label for="credits">학점</label><input id="credits" type="number" min="0.5" max="30" step="0.5" value="3" required></div><div class="field"><label for="grade">성적</label><select id="grade"></select></div></div><button class="primary" id="submit">과목 추가하기</button><button type="button" id="cancel" class="secondary" hidden>수정 취소</button></form></section></div><div class="workspace"><section><div class="listhead"><h2>이수 과목 <span id="count" style="color:#3458d4">0</span></h2></div><div class="listcontrols"><div class="filters" id="filters"></div><div class="sortcontrol"><label for="sort">정렬</label><select id="sort"><option value="category">분류순</option><option value="registered">등록순</option><option value="name">과목명순</option></select></div></div><div id="yeargroups" aria-label="학년·학기별 이수 과목"></div><p class="foot">이 도구는 입력한 분류별 학점 기준을 비교합니다. 필수 과목·재수강·중복 인정 등 학교별 세부 졸업 규정은 별도로 확인하세요.</p><div class="toolbar"><button class="secondary" id="export">기록 내보내기</button><button class="secondary" id="import">기록 불러오기</button><input type="file" accept="application/json,.json" id="file" hidden></div><p class="foot">기록은 현재 브라우저에 저장됩니다. 다른 기기로 옮기거나 보관하려면 내보내기를 사용하세요.</p></section></div></main><div class="toast" role="status" id="toast"></div><script src="app.js"></script></html>
+<div class="toast" role="status" id="toast"></div>
+<script src="app.js?v=2"></script>
+</body>
+</html>

@@ -4,7 +4,8 @@ function valid(s){return s&&(s.totalGoal===undefined||s.totalGoal===null||(Numbe
 function normalize(s){return {sortMode:["category","name","registered"].includes(s.sortMode)?s.sortMode:"category",totalGoal:s.totalGoal??null,goals:Object.fromEntries(cats.map(c=>[c,s.goals[c]??null])),courses:s.courses.map(c=>({...c,seasonal:c.seasonal??false,year:c.year??null,semester:c.semester??null}))}}
 try{const s=JSON.parse(localStorage.getItem(key));if(valid(s))state=normalize(s)}catch{}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',2600)}
-function save(){try{localStorage.setItem(key,JSON.stringify(state))}catch{toast('저장 공간을 확인하거나 기록을 내보내세요.')}}
+const saveError='브라우저에 저장하지 못했어요. 기록을 내보내 보관하세요.';
+function save(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{toast(saveError);return false}}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function earned(cat){return state.courses.filter(c=>c.category===cat&&!['F','NP'].includes(c.grade)).reduce((n,c)=>n+c.credits,0)}
 function gpa(category=null){
@@ -13,67 +14,272 @@ function gpa(category=null){
  const credits=rows.reduce((n,c)=>n+c.credits,0);
  return credits?rows.reduce((n,c)=>n+c.credits*points[c.grade],0)/credits:null
 }
-function gpaSummary(){
- const area=$('gpaoverview');area.replaceChildren();
- for(const [label,category] of [['전체 평점',null],['전공 평점','전공']]){
-  const group=el('div',undefined,'gpaitem'),value=gpa(category),number=el('div',undefined,'gpanumber');
-  number.append(el('strong',value===null?'—':value.toFixed(2)),el('span',' / 4.5'));
-  group.append(el('h2',label),number);area.append(group)
- }
-}
-function totalSummary(){
- const total=cats.reduce((n,cat)=>n+earned(cat),0),goal=state.totalGoal,box=el('div',undefined,'category totalcategory');
- const head=el('div',undefined,'cathead');head.append(el('span','총 졸업 학점','totallabel'),el('span',goal===null?'기준 미설정':total>=goal?'충족':`${goal-total}학점 남음`,'status'));
- const number=el('div',undefined,'numbers');number.append(el('span',total),el('small',` / ${goal===null?'—':goal} 학점`));
- const bar=el('div',undefined,'bar'),fill=el('div');fill.style.width=(goal===null?0:goal===0?100:Math.min(100,total/goal*100))+'%';bar.append(fill);
- const line=el('div',undefined,'goal'),label=el('label','필요 학점'),input=el('input');label.htmlFor='totalgoal';label.style.margin='0';Object.assign(input,{id:'totalgoal',type:'number',min:'0',max:'600',step:'0.5',value:goal===null?'':goal,placeholder:'설정'});
- input.onchange=()=>{if(!input.checkValidity()){input.reportValidity();return}state.totalGoal=input.value===''?null:Number(input.value);save();summary()};line.append(label,input);box.append(head,number,bar,line);return {total,goal,box}
-}
-function summary(){gpaSummary();const {total,goal:totalGoal,box:totalBox}=totalSummary();const area=$('overview');area.replaceChildren();let allSet=true,allDone=true;cats.forEach(cat=>{const goal=state.goals[cat],n=earned(cat),set=goal!==null;allSet&&=set;allDone&&=set&&n>=goal;const box=el('div',undefined,'category'),head=el('div',undefined,'cathead');head.append(categoryBadge(cat),el('span',!set?'기준 미설정':n>=goal?'충족':`${goal-n}학점 남음`,'status'));const num=el('div',undefined,'numbers');num.append(el('span',n),el('small',` / ${set?goal:'—'} 학점`));const bar=el('div',undefined,'bar'),fill=el('div');fill.style.width=(set?(goal===0?100:Math.min(100,n/goal*100)):0)+'%';bar.append(fill);const line=el('div',undefined,'goal'),label=el('label','필요 학점');label.htmlFor='goal-'+cats.indexOf(cat);label.style.margin='0';const input=el('input');Object.assign(input,{id:label.htmlFor,type:'number',min:'0',max:'300',step:'0.5',value:set?goal:'',placeholder:'설정'});input.onchange=()=>{if(!input.checkValidity()){input.reportValidity();return}state.goals[cat]=input.value===''?null:Number(input.value);save();summary()};line.append(label,input);box.append(head,num,bar,line);area.append(box)});area.append(totalBox);$('overall').textContent=(!allSet||totalGoal===null)?'기준 설정 필요':(allDone&&total>=totalGoal)?'전체 학점 기준 충족':'학점 이수 중'}
+
+// 화면에 보여주는 분류 순서. 저장 형식의 순서(cats)와는 별개다.
+const order=['전공','MSC','공통교양','일반교양'];
+const catClass={'전공':'cat-major','MSC':'cat-msc','공통교양':'cat-core','일반교양':'cat-general'};
+const notEarned=['F','NP'];
+function fmt(n){return String(Number(n.toFixed(2)))}
 function categoryLabel(cat){return ({'공통교양':'공교','일반교양':'일교'})[cat]||cat}
-function categoryBadge(cat){return el('span',categoryLabel(cat),'categorybadge badge-'+cats.indexOf(cat))}
-function courseCard(c){
- const item=el('div',undefined,'course category-'+cats.indexOf(c.category)+(c.seasonal?' seasonalcourse':'')),name=el('div',c.name,'coursename');name.title=c.name+' · '+categoryLabel(c.category)+(c.seasonal?' · 계절':'');item.append(name);
- const bottom=el('div',undefined,'coursebottom'),meta=el('div',undefined,'coursemeta');meta.append(el('span',c.credits,'coursecredits'),el('span',c.grade,'coursegrade'));bottom.append(meta);
- const actions=el('div',undefined,'actions'),edit=el('button'),del=el('button');
- edit.title='수정';del.title='삭제';
- edit.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l4-1 12-12a2.8 2.8 0 0 0-4-4L4 15z"/></svg>';
- del.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/></svg>';
- edit.setAttribute('aria-label',c.name+' 수정');del.setAttribute('aria-label',c.name+' 삭제');
- edit.onclick=()=>{editing=c.id;setSeasonal(c.seasonal===true);['name','category','credits','grade','year','semester'].forEach(k=>$(k).value=c[k]??'');$('formtitle').textContent='과목 수정';$('submit').textContent='변경 저장하기';$('cancel').hidden=false;$('name').focus()};
- del.onclick=()=>{if(!confirm(`‘${c.name}’ 과목을 삭제할까요?`))return;state.courses=state.courses.filter(x=>x.id!==c.id);if(editing===c.id)reset();save();render()};
- actions.append(edit,del);bottom.append(actions);item.append(bottom);return item
-}
-function groupCredits(rows){return rows.filter(c=>!['F','NP'].includes(c.grade)).reduce((n,c)=>n+c.credits,0)}
-function semesterPanel(year,semester,rows){
- const panel=el('section',undefined,'semester'),head=el('div',undefined,'semesterhead');head.append(el('h4',`${semester}학기`),el('span',`${rows.length}과목 · 취득 ${groupCredits(rows)}학점`));panel.append(head);
- if(rows.length)rows.forEach(c=>panel.append(courseCard(c)));else panel.append(el('div',filter==='전체'?'등록한 과목 없음':'해당 분류의 과목 없음','semesterempty'));
- const add=el('button','+ 과목 추가','semesteradd');add.setAttribute('aria-label',`${year}학년 ${semester}학기 과목 추가`);add.onclick=()=>{reset();$('year').value=year;$('semester').value=semester;if(filter!=='전체')$('category').value=filter;$('name').focus()};panel.append(add);return panel
-}
+function groupCredits(rows){return rows.filter(c=>!notEarned.includes(c.grade)).reduce((n,c)=>n+c.credits,0)}
 function sortCourses(rows,mode=state.sortMode){
- const copy=[...rows],order=['전공','MSC','공통교양','일반교양'];
+ const copy=[...rows];
  if(mode==='category')copy.sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category));
  else if(mode==='name')copy.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
  return copy
 }
-function render(){
- summary();$('sort').value=state.sortMode;$('count').textContent=state.courses.length;$('filters').replaceChildren();
- ['전체',...cats].forEach(cat=>{const b=el('button',categoryLabel(cat),'filter'+(filter===cat?' active':''));b.setAttribute('aria-pressed',filter===cat);b.onclick=()=>{filter=cat;render()};$('filters').append(b)});
- const rows=sortCourses(state.courses.filter(c=>filter==='전체'||c.category===filter)),area=$('yeargroups');area.replaceChildren();
- const maxYear=Math.max(4,...state.courses.map(c=>c.year||0));
- for(let year=1;year<=maxYear;year++){
-  const group=el('section',undefined,'yearblock'),head=el('div',undefined,'yearheading'),yearRows=rows.filter(c=>c.year===year&&c.semester);
-  head.append(el('h3',`${year}학년`),el('span',`취득 ${groupCredits(yearRows)}학점`));const semesters=el('div',undefined,'semesters');
-  [1,2].forEach(sem=>semesters.append(semesterPanel(year,sem,rows.filter(c=>c.year===year&&c.semester===sem))));group.append(head,semesters);area.append(group)
- }
- const unassigned=rows.filter(c=>!c.year||!c.semester);
- if(unassigned.length){const section=el('section',undefined,'unassigned');section.append(el('h2','학기 미지정'),el('p','기존 과목의 수강 학년·학기를 수정에서 지정하세요.'));const box=el('div',undefined,'semester');unassigned.forEach(c=>box.append(courseCard(c)));section.append(box);area.append(section)}
+
+// 한 분류의 초과 학점은 다른 분류의 부족분을 채우지 못한다.
+// 그래서 총 부족분과 분류별 부족분의 합 중 큰 값이 최소로 남은 학점이다.
+function remaining(){
+ const total=groupCredits(state.courses);
+ const categoryGap=cats.reduce((n,cat)=>n+Math.max(0,(state.goals[cat]??0)-earned(cat)),0);
+ const totalGap=Math.max(0,(state.totalGoal??0)-total);
+ const missing=order.filter(cat=>state.goals[cat]===null).map(categoryLabel);
+ if(state.totalGoal===null)missing.push('총 학점');
+ return {total,categoryGap,totalGap,missing,credits:Math.max(categoryGap,totalGap)}
 }
-function setSeasonal(value){$('seasonal').setAttribute('aria-pressed',String(value))}
-function reset(keepFields=false){editing=null;if(keepFields===true){$('name').value='';$('name').setCustomValidity('')}else {$('courseform').reset();setSeasonal(false)}$('formtitle').textContent='과목 추가';$('submit').textContent='과목 추가하기';$('cancel').hidden=true}
-$('seasonal').onclick=()=>setSeasonal($('seasonal').getAttribute('aria-pressed')!=='true');
-$('sort').onchange=()=>{state.sortMode=$('sort').value;save();render()};
-grades.forEach(g=>$('grade').append(el('option',g)));$('cancel').onclick=reset;
-$('courseform').onsubmit=e=>{e.preventDefault();const name=$('name').value.trim();if(!name){$('name').setCustomValidity('과목명을 입력하세요.');$('name').reportValidity();return}const c={id:editing||crypto.randomUUID(),name,seasonal:$('seasonal').getAttribute('aria-pressed')==='true',category:$('category').value,credits:Number($('credits').value),year:$('year').value?Number($('year').value):null,semester:$('semester').value?Number($('semester').value):null,grade:$('grade').value};if(editing)state.courses=state.courses.map(x=>x.id===editing?c:x);else state.courses.push(c);save();reset(true);render();toast('과목을 저장했습니다.');$('name').focus()};$('name').oninput=()=>$('name').setCustomValidity('');
+function remainingNote({categoryGap,totalGap,missing,credits}){
+ if(missing.length===cats.length+1)return '졸업 기준에서 필요한 학점을 입력하면 남은 학점을 계산해요.';
+ if(missing.length)return `아직 입력하지 않은 기준: ${missing.join(', ')}`;
+ if(credits===0)return '필수 과목 같은 세부 요건은 학교 기준으로 확인하세요.';
+ if(categoryGap>totalGap)return totalGap===0
+  ?`총 학점은 채웠지만, 분류별로 모자란 ${fmt(categoryGap)}학점을 더 들어야 해요.`
+  :`총 학점은 ${fmt(totalGap)}학점 남았지만, 분류별 기준까지 채우려면 ${fmt(categoryGap)}학점이 필요해요.`;
+ if(totalGap>categoryGap)return categoryGap===0
+  ?'분류별 기준은 모두 채웠어요. 총 학점만 더 채우면 돼요.'
+  :`분류별로 모자란 ${fmt(categoryGap)}학점 외에 ${fmt(totalGap-categoryGap)}학점을 더 들어야 해요.`;
+ return '분류별로 모자란 학점을 채우면 총 학점도 채워져요.'
+}
+
+function renderHero(){
+ const r=remaining(),headline=$('headline'),none=r.missing.length===cats.length+1;
+ headline.replaceChildren();
+ headline.className=none||r.credits===0?'message':'';
+ if(none)headline.textContent='졸업 기준을 먼저 입력해 주세요';
+ else if(r.credits===0)headline.textContent=r.missing.length?'입력한 기준은 모두 채웠어요':'졸업 학점 기준을 모두 채웠어요';
+ else{
+  const number=el('strong',fmt(r.credits));
+  number.append(el('small','학점'));
+  headline.append('졸업까지 최소 ',number)
+ }
+ $('note').textContent=remainingNote(r);
+ // 기준이 없을 때는 먼저 해야 할 ‘졸업 기준’ 버튼을 강조한다.
+ $('opengoals').classList.toggle('primary',none);
+ $('add').classList.toggle('primary',!none);
+
+ $('gpaoverview').replaceChildren();
+ for(const [label,category] of [['전체 평점',null],['전공 평점','전공']]){
+  const value=gpa(category),group=el('div'),score=el('dd');
+  score.append(el('strong',value===null?'–':value.toFixed(2)),' / 4.5');
+  group.append(el('dt',label),score);
+  $('gpaoverview').append(group)
+ }
+
+ $('totaltext').textContent=state.totalGoal===null?`총 ${fmt(r.total)}학점 이수`:`총 ${fmt(state.totalGoal)}학점 중 ${fmt(r.total)}학점 이수`;
+ $('totalbar').replaceChildren();
+ // 기준이 없으면 비율을 알 수 없으므로 막대를 채우지 않는다.
+ if(state.totalGoal!==null){
+  const scale=Math.max(state.totalGoal,r.total);
+  for(const cat of order){
+   const credits=earned(cat);
+   if(!credits)continue;
+   const part=el('span',undefined,catClass[cat]);
+   part.style.width=credits/scale*100+'%';
+   $('totalbar').append(part)
+  }
+ }
+}
+
+function renderOverview(){
+ $('overview').replaceChildren();
+ for(const cat of order){
+  const goal=state.goals[cat],n=earned(cat),set=goal!==null,done=set&&n>=goal;
+  const box=el('div',undefined,catClass[cat]),head=el('div',undefined,'categoryhead');
+  head.append(el('h2',cat),el('span',!set?'기준 없음':done?'✓ 충족':`${fmt(goal-n)}학점 남음`,done?'status done':'status'));
+  const numbers=el('p',undefined,'numbers');
+  numbers.append(el('strong',fmt(n)),set?` / ${fmt(goal)}학점`:'학점');
+  const bar=el('div',undefined,'bar'),fill=el('span');
+  bar.setAttribute('aria-hidden','true');
+  fill.style.width=(!set?0:done?100:n/goal*100)+'%';
+  bar.append(fill);
+  box.append(head,numbers,bar);
+  $('overview').append(box)
+ }
+}
+
+function courseRow(c){
+ const excluded=notEarned.includes(c.grade),item=el('li');
+ const row=el('button',undefined,'course '+catClass[c.category]+(excluded?' excluded':''));
+ row.type='button';
+ row.dataset.course=c.id;
+ row.setAttribute('aria-label',`${c.name}, ${c.category}, ${fmt(c.credits)}학점${excluded?' (취득 학점에서 제외)':''}, 성적 ${c.grade}${c.seasonal?', 계절학기':''}. 수정`);
+ const name=el('span',c.name,'coursename');
+ if(c.seasonal)name.append(el('span','계절','seasonmark'));
+ row.append(el('span',categoryLabel(c.category),'tag'),name,el('span',fmt(c.credits)+'학점','coursecredits'),el('span',c.grade,'coursegrade'));
+ row.onclick=()=>openEdit(c);
+ item.append(row);
+ return item
+}
+function courseList(rows){const list=el('ul');rows.forEach(c=>list.append(courseRow(c)));return list}
+function semesterPanel(year,semester,rows){
+ const panel=el('section',undefined,'semester'),head=el('div',undefined,'semesterhead'),add=el('button','+ 추가','semesteradd');
+ add.type='button';
+ add.setAttribute('aria-label',`${year}학년 ${semester}학기 과목 추가`);
+ add.onclick=()=>openAdd(year,semester);
+ head.append(el('h4',`${semester}학기`));
+ if(rows.length)head.append(el('span',`${fmt(groupCredits(rows))}학점`));
+ head.append(add);
+ panel.append(head,rows.length?courseList(rows):el('p',filter==='전체'?'아직 과목이 없어요':'이 분류의 과목이 없어요','semesterempty'));
+ return panel
+}
+function renderCourses(){
+ $('sort').value=state.sortMode;
+ $('count').textContent=state.courses.length;
+ $('listhint').hidden=!state.courses.length;
+ document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
+
+ const rows=sortCourses(state.courses.filter(c=>filter==='전체'||c.category===filter));
+ const maxYear=Math.max(4,...state.courses.map(c=>c.year||0));
+ $('yeargroups').replaceChildren();
+ for(let year=1;year<=maxYear;year++){
+  const yearRows=rows.filter(c=>c.year===year&&c.semester);
+  const group=el('section',undefined,'year'),head=el('div',undefined,'yearhead');
+  head.append(el('h3',`${year}학년`),el('span',`${fmt(groupCredits(yearRows))}학점`));
+  group.append(head,...[1,2].map(s=>semesterPanel(year,s,yearRows.filter(c=>c.semester===s))));
+  $('yeargroups').append(group)
+ }
+
+ const loose=rows.filter(c=>!c.year||!c.semester);
+ $('unassigned').replaceChildren();
+ if(loose.length){
+  const section=el('section',undefined,'unassigned');
+  section.append(el('h2','학기 미지정'),el('p','과목을 눌러 수강 학년과 학기를 정해 주세요.','note'),courseList(loose));
+  $('unassigned').append(section)
+ }
+}
+function render(){renderHero();renderOverview();renderCourses()}
+
+function openCourseDialog(course,title){
+ editing=course.id??null;
+ $('formtitle').textContent=title;
+ $('name').setCustomValidity('');
+ for(const k of ['name','credits','grade','year','semester'])$(k).value=course[k]??'';
+ $('courseform').elements.category.value=course.category;
+ $('seasonal').checked=course.seasonal===true;
+ $('formstatus').textContent='';
+ $('submit').textContent=editing?'저장':'추가';
+ $('more').hidden=!!editing;
+ $('delete').hidden=!editing;
+ $('coursedialog').showModal();
+ $('name').focus()
+}
+function openEdit(course){openCourseDialog(course,'과목 수정')}
+function openAdd(year,semester){
+ openCourseDialog({year,semester,credits:3,grade:'A+',category:filter==='전체'?'전공':filter},'과목 추가')
+}
+function readCourse(){
+ return {id:editing||crypto.randomUUID(),name:$('name').value.trim(),seasonal:$('seasonal').checked,category:$('courseform').elements.category.value,credits:Number($('credits').value),year:$('year').value?Number($('year').value):null,semester:$('semester').value?Number($('semester').value):null,grade:$('grade').value}
+}
+// 저장하면 목록을 다시 그리므로, 키보드 위치를 저장한 과목으로 옮긴다.
+function focusCourse(id){
+ const row=[...document.querySelectorAll('[data-course]')].find(b=>b.dataset.course===id);
+ (row||$('add')).focus()
+}
+
+// --- 화면 연결: 테스트는 이 줄 위까지만 실행한다 ---
+grades.forEach(g=>$('grade').append(el('option',g)));
+for(const cat of order){
+ const label=el('label',undefined,'choice '+catClass[cat]),input=el('input');
+ Object.assign(input,{type:'radio',name:'category',value:cat,required:true});
+ input.setAttribute('aria-label',cat);
+ label.append(input,el('span',categoryLabel(cat)));
+ $('categories').append(label)
+}
+for(const cat of ['전체',...order]){
+ const b=el('button',categoryLabel(cat),'filter');
+ b.type='button';
+ b.dataset.filter=cat;
+ b.onclick=()=>{filter=cat;renderCourses()};
+ $('filters').append(b)
+}
+for(const [id,text,max] of [['goal-total','총 졸업 학점',600],...order.map(cat=>['goal-'+cat,cat,300])]){
+ const row=el('div',undefined,'goalfield'),label=el('label',text),input=el('input');
+ label.htmlFor=id;
+ Object.assign(input,{id,type:'number',min:'0',max:String(max),step:'0.5',placeholder:'미입력'});
+ row.append(label,input,el('span','학점'));
+ $('goalfields').append(row)
+}
+
+$('sort').onchange=()=>{state.sortMode=$('sort').value;save();renderCourses()};
+$('add').onclick=()=>{
+ // 이어서 입력하기 쉽도록 마지막으로 등록한 학기에서 시작한다.
+ const last=state.courses.findLast(c=>c.year&&c.semester);
+ openAdd(last?.year??1,last?.semester??1)
+};
+$('cancel').onclick=()=>$('coursedialog').close();
+$('name').oninput=()=>$('name').setCustomValidity('');
+$('courseform').onsubmit=e=>{
+ e.preventDefault();
+ const c=readCourse(),keepOpen=e.submitter===$('more');
+ if(!c.name){$('name').setCustomValidity('과목명을 입력하세요.');$('name').reportValidity();return}
+ if(editing)state.courses=state.courses.map(x=>x.id===editing?c:x);else state.courses.push(c);
+ // 다른 분류로 저장한 과목이 필터에 가려지지 않게 한다.
+ if(filter!=='전체'&&filter!==c.category)filter='전체';
+ const saved=save();
+ render();
+ if(keepOpen){
+  $('formstatus').textContent=saved?`‘${c.name}’ 과목을 추가했어요.`:saveError;
+  $('name').value='';
+  $('name').focus();
+  return
+ }
+ $('coursedialog').close();
+ focusCourse(c.id);
+ if(saved)toast('과목을 저장했어요.')
+};
+$('delete').onclick=()=>{
+ const course=state.courses.find(c=>c.id===editing);
+ if(!course||!confirm(`‘${course.name}’ 과목을 삭제할까요?`))return;
+ state.courses=state.courses.filter(c=>c.id!==editing);
+ const saved=save();
+ render();
+ $('coursedialog').close();
+ $('add').focus({preventScroll:true});
+ if(saved)toast('과목을 삭제했어요.')
+};
+
+$('opengoals').onclick=()=>{
+ $('goal-total').value=state.totalGoal??'';
+ cats.forEach(cat=>{$('goal-'+cat).value=state.goals[cat]??''});
+ $('goalsdialog').showModal()
+};
+$('cancelgoals').onclick=()=>$('goalsdialog').close();
+$('goalsform').onsubmit=e=>{
+ e.preventDefault();
+ const read=id=>$(id).value===''?null:Number($(id).value);
+ state.totalGoal=read('goal-total');
+ cats.forEach(cat=>{state.goals[cat]=read('goal-'+cat)});
+ const saved=save();
+ render();
+ $('goalsdialog').close();
+ if(saved)toast('졸업 기준을 저장했어요.')
+};
+
 $('export').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='졸업체크-기록.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2000000)throw Error();const s=JSON.parse(await f.text());if(!valid(s))throw Error();if(state.courses.length&&!confirm('현재 기록을 불러온 기록으로 교체할까요?'))return;state=normalize(s);reset();save();render();toast('기록을 불러왔습니다.')}catch{toast('올바른 졸업 체크 기록 파일을 선택하세요.')}finally{e.target.value=''}};render();
+$('import').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ try{
+  if(f.size>2000000)throw Error();
+  const s=JSON.parse(await f.text());
+  if(!valid(s))throw Error();
+  if(state.courses.length&&!confirm('현재 기록을 불러온 기록으로 교체할까요?'))return;
+  state=normalize(s);
+  const saved=save();
+  render();
+  if(saved)toast('기록을 불러왔어요.')
+ }catch{toast('올바른 졸업 체크 기록 파일을 선택하세요.')}finally{e.target.value=''}
+};
+render();

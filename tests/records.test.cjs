@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const vm=require('node:vm');
-const source=readFileSync('dist/app.js','utf8').split("$('seasonal').onclick=")[0];
+const source=readFileSync('dist/app.js','utf8').split('// --- 화면 연결')[0];
 function context(saved=null){const ctx=vm.createContext({document:{getElementById(){}},localStorage:{getItem(){return JSON.stringify(saved)}}});vm.runInContext(source,ctx);return ctx}
 const record={goals:{'공통교양':12,MSC:18,'전공':60},courses:[{id:'old',name:'이전 과목',category:'전공',credits:3,grade:'A+'}]};
 test('이전 기록에 수강 정보가 없어도 학점과 과목을 보존',()=>{const ctx=context(record);assert.equal(vm.runInContext('state.courses[0].year',ctx),null);assert.equal(vm.runInContext('state.courses[0].semester',ctx),null);assert.equal(vm.runInContext("earned('전공')",ctx),3)});
@@ -20,3 +20,10 @@ test('일반교양은 별도 합산하며 전체 평점에 포함, 전공 평점
 test('분류순으로 색을 모으고 등록순 복원, 정렬은 원본 순서를 보존',()=>{const ctx=context();ctx.payload=['일반교양','전공','공통교양','MSC','전공'].map((category,i)=>({...record.courses[0],id:String(i),category}));assert.equal(vm.runInContext("sortCourses(payload,'category').map(c=>c.category).join(',')",ctx),'전공,전공,MSC,공통교양,일반교양');assert.equal(vm.runInContext("sortCourses(payload,'registered').map(c=>c.id).join(',')",ctx),'0,1,2,3,4');assert.equal(vm.runInContext('payload[0].category',ctx),'일반교양');assert.equal(vm.runInContext('state.sortMode',ctx),'category')});
 
 test('계절학기 여부는 기존 기록에서 false로 복원, 저장 유지 및 학점·평점 영향 없음',()=>{const old=context(record);assert.equal(vm.runInContext('state.courses[0].seasonal',old),false);const saved=structuredClone(record);saved.courses[0].seasonal=true;const ctx=context(saved);assert.equal(vm.runInContext('state.courses[0].seasonal',ctx),true);assert.equal(vm.runInContext("earned('전공')",ctx),3);assert.equal(vm.runInContext('gpa()',ctx),4.5);ctx.payload=structuredClone(saved);ctx.payload.courses[0].seasonal='yes';assert.equal(vm.runInContext('valid(payload)',ctx),false)});
+
+function remainingFor(totalGoal,goals,courses){const ctx=context();ctx.payload={totalGoal,goals:{'공통교양':0,'일반교양':0,MSC:0,'전공':0,...goals},courses:courses.map(([category,credits,grade='A'],i)=>({...record.courses[0],id:String(i),category,credits,grade}))};vm.runInContext('state=normalize(payload)',ctx);return {...vm.runInContext('remaining()',ctx),missing:[...vm.runInContext('remaining().missing',ctx)],note:vm.runInContext('remainingNote(remaining())',ctx)}}
+test('초과한 분류의 학점은 다른 분류의 부족분을 채우지 않음',()=>{const r=remainingFor(140,{'공통교양':14,'일반교양':9,MSC:30,'전공':84},[['공통교양',20],['일반교양',15],['MSC',30],['전공',15]]);assert.equal(r.totalGap,60);assert.equal(r.categoryGap,69);assert.equal(r.credits,69);assert.match(r.note,/60학점 남았지만.*69학점이 필요/)});
+test('총 학점이 더 부족하면 총 부족분을 사용',()=>{const r=remainingFor(20,{'전공':6},[['전공',3]]);assert.equal(r.categoryGap,3);assert.equal(r.credits,17);assert.match(r.note,/3학점 외에 14학점/)});
+test('총 학점을 채워도 분류가 부족하면 남은 학점으로 계산',()=>{const r=remainingFor(9,{'전공':6},[['전공',3],['MSC',6]]);assert.equal(r.totalGap,0);assert.equal(r.credits,3)});
+test('F·NP는 남은 학점을 줄이지 않음',()=>{const r=remainingFor(6,{'전공':6},[['전공',3,'F'],['전공',3,'NP']]);assert.equal(r.credits,6)});
+test('입력하지 않은 기준은 0점 기준과 구분해 안내',()=>{const r=remainingFor(null,{'전공':3,MSC:null},[['전공',3]]);assert.equal(r.credits,0);assert.deepEqual(r.missing,['MSC','총 학점']);assert.match(r.note,/입력하지 않은 기준: MSC, 총 학점/);assert.deepEqual(remainingFor(0,{},[]).missing,[])});
