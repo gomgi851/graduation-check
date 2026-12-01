@@ -180,7 +180,7 @@ select {
 .seasonmark { flex-shrink: 0; color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
 .coursecredits { text-align: center; color: var(--muted); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
 .excluded .coursecredits { text-decoration: line-through; }
-.coursegrade { font-weight: 800; text-align: right; }
+.coursegrade { font-weight: 800; text-align: center; }
 .unassigned { max-width: 640px; padding-bottom: 28px; }
 .unassigned .note { margin-block: 4px 12px; }
 
