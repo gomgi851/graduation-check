@@ -163,6 +163,7 @@ select {
   background: none;
   text-align: left;
 }
+.course.seasonal { background: #f7f8fa; }
 .course:hover { background: var(--soft); }
 .course:focus-visible { outline-offset: -2px; }
 .tag {

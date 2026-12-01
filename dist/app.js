@@ -110,7 +110,7 @@ function renderOverview(){
 
 function courseRow(c){
  const excluded=notEarned.includes(c.grade),item=el('li');
- const row=el('button',undefined,'course '+catClass[c.category]+(excluded?' excluded':''));
+ const row=el('button',undefined,'course '+catClass[c.category]+(excluded?' excluded':'')+(c.seasonal?' seasonal':''));
  row.type='button';
  row.dataset.course=c.id;
  row.setAttribute('aria-label',`${c.name}, ${c.category}, ${fmt(c.credits)}학점${excluded?' (취득 학점에서 제외)':''}, 성적 ${c.grade}${c.seasonal?', 계절학기':''}. 수정`);
