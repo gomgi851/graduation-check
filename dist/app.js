@@ -8,9 +8,9 @@ const saveError='브라우저에 저장하지 못했어요. 기록을 내보내 
 function save(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{toast(saveError);return false}}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function earned(cat){return state.courses.filter(c=>c.category===cat&&!['F','NP'].includes(c.grade)).reduce((n,c)=>n+c.credits,0)}
-function gpa(category=null){
+function gpa(category=null,courses=state.courses){
  const points={'A+':4.5,A:4,'B+':3.5,B:3,'C+':2.5,C:2,'D+':1.5,D:1,F:0};
- const rows=state.courses.filter(c=>(category===null||c.category===category)&&Object.hasOwn(points,c.grade));
+ const rows=courses.filter(c=>(category===null||c.category===category)&&Object.hasOwn(points,c.grade));
  const credits=rows.reduce((n,c)=>n+c.credits,0);
  return credits?rows.reduce((n,c)=>n+c.credits*points[c.grade],0)/credits:null
 }
@@ -131,6 +131,8 @@ function semesterPanel(year,semester,rows){
  add.onclick=()=>openAdd(year,semester);
  head.append(el('h4',`${semester}학기`));
  if(rows.length)head.append(el('span',`${fmt(groupCredits(rows))}학점`));
+ const semesterGpa=gpa(null,state.courses.filter(c=>c.year===year&&c.semester===semester));
+ head.append(el('span',`평점 ${semesterGpa===null?'—':semesterGpa.toFixed(2)}`,'semestergpa'));
  head.append(add);
  panel.append(head,rows.length?courseList(rows):el('p',filter==='전체'?'아직 과목이 없어요':'이 분류의 과목이 없어요','semesterempty'));
  return panel
