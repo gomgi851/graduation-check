@@ -26,6 +26,7 @@ function sortCourses(rows,mode=state.sortMode){
  const copy=[...rows];
  if(mode==='category')copy.sort((a,b)=>order.indexOf(a.category)-order.indexOf(b.category));
  else if(mode==='name')copy.sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+ copy.sort((a,b)=>Number(Boolean(a.seasonal))-Number(Boolean(b.seasonal)));
  return copy
 }
 
