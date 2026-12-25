@@ -16,6 +16,7 @@
 - 과목을 눌러 수정·삭제, 분류 필터와 정렬
 - 학년·학기 정보가 없는 이전 기록은 학기 미지정으로 보존
 - 브라우저 localStorage 저장 및 JSON 내보내기·불러오기
+- Google 로그인(선택): 기록을 계정에 보관해 여러 브라우저에서 이어 쓰기
 - A0 등 0 표기 미사용, F·NP는 취득 학점에서 제외
 
 ## 실행
@@ -32,11 +33,19 @@ python3 -m http.server 4173 --directory dist
 
 ```sh
 node --check dist/app.js
-node --test tests/records.test.cjs
+node --test tests/records.test.cjs tests/sync.test.mjs
 ```
 
-기록은 해당 브라우저에만 저장됩니다. 저장소에는 개인 수강 기록이 포함되지 않습니다.
+로그인하지 않으면 기록은 해당 브라우저에만 저장됩니다. 저장소에는 개인 수강 기록이 포함되지 않습니다.
 필수 과목, 재수강, 중복 인정 등 학교별 세부 규정은 자동 판정하지 않습니다.
+
+## Google 로그인과 동기화
+
+- 기록은 Firebase(Firestore, 서울 리전)의 `records/<사용자 ID>`에 저장하며 본인만 읽고 쓸 수 있습니다(`firestore.rules`).
+- 창을 열거나 돌아올 때, 기록을 바꿀 때 맞춥니다. 양쪽이 모두 바뀌었으면 어느 기록을 쓸지 묻고, 고르지 않은 기록은 파일로 내려받습니다(`dist/sync.js`).
+- 로그아웃하면 계정에 저장된 것을 확인한 뒤 그 브라우저의 기록을 지웁니다.
+- `dist/firebase-config.js`의 값은 공개 식별자입니다. 사이트 주소를 바꾸면 Firebase 콘솔의 Authentication → 설정 → 승인된 도메인에 추가해야 합니다.
+- 규칙을 고친 뒤에는 `npx firebase-tools deploy --only firestore:rules --project graduation-check-2eafca`로 반영합니다.
 
 ## 배포
 

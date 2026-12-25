@@ -5,7 +5,10 @@ function normalize(s){return {sortMode:["category","name","registered"].includes
 try{const s=JSON.parse(localStorage.getItem(key));if(valid(s))state=normalize(s)}catch{}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',2600)}
 const saveError='브라우저에 저장하지 못했어요. 기록을 내보내 보관하세요.';
-function save(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{toast(saveError);return false}}
+function store(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{toast(saveError);return false}}
+// 사용자가 바꾼 기록을 저장하고 계정 동기화(sync.js)에 알린다.
+function save(){const saved=store();window.dispatchEvent(new Event('recordsaved'));return saved}
+function download(text,name){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function earned(cat){return state.courses.filter(c=>c.category===cat&&!['F','NP'].includes(c.grade)).reduce((n,c)=>n+c.credits,0)}
 function gpa(category=null,courses=state.courses){
@@ -271,7 +274,7 @@ $('goalsform').onsubmit=e=>{
  if(saved)toast('졸업 기준을 저장했어요.')
 };
 
-$('export').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));a.download='졸업체크-기록.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('export').onclick=()=>download(JSON.stringify(state,null,2),'졸업체크-기록.json');
 $('import').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  const f=e.target.files[0];
@@ -287,4 +290,9 @@ $('file').onchange=async e=>{
   if(saved)toast('기록을 불러왔어요.')
  }catch{toast('올바른 졸업 체크 기록 파일을 선택하세요.')}finally{e.target.value=''}
 };
+// 다른 탭에서 바꾼 기록을 따라간다. 그러지 않으면 이 탭의 오래된 기록이 덮어쓴다.
+window.addEventListener('storage',e=>{
+ if(e.key!==key||!e.newValue)return;
+ try{const s=JSON.parse(e.newValue);if(valid(s)){state=normalize(s);render()}}catch{}
+});
 render();

@@ -91,6 +91,9 @@ select {
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 16px; }
 .brand { font-size: var(--text-l); font-weight: 800; white-space: nowrap; }
 .topactions { display: flex; gap: 8px; }
+.account { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; color: var(--muted); font-size: var(--text-s); }
+.account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#login { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--text-m); }
 
 /* 남은 학점 */
 .hero {
@@ -225,6 +228,9 @@ dialog h2 { margin-bottom: 16px; }
 .dialogactions .quiet { margin-left: auto; }
 .goalfield { display: grid; grid-template-columns: 1fr 112px auto; align-items: center; gap: 10px; padding-block: 8px; border-top: 1px solid var(--line); }
 #goalfields { margin-block: 16px 20px; }
+.records { display: grid; gap: 8px; margin-block: 16px; }
+.records .button { min-height: 56px; text-align: left; white-space: normal; }
+.records small { display: block; color: var(--muted); font-weight: 400; }
 
 .toast {
   position: fixed;
@@ -246,6 +252,9 @@ dialog h2 { margin-bottom: 16px; }
   .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 40px; }
 }
 @media (max-width: 600px) {
+  .topbar { flex-wrap: wrap; }
+  .account { order: 1; width: 100%; justify-content: space-between; }
+  #login { width: 100%; justify-content: center; }
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 16px 28px; }
   .overview { column-gap: 20px; }
   .board { grid-template-columns: minmax(0, 1fr); }
