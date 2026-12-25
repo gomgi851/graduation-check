@@ -4,10 +4,23 @@ function valid(s){return s&&(s.totalGoal===undefined||s.totalGoal===null||(Numbe
 function normalize(s){return {sortMode:["category","name","registered"].includes(s.sortMode)?s.sortMode:"category",totalGoal:s.totalGoal??null,goals:Object.fromEntries(cats.map(c=>[c,s.goals[c]??null])),courses:s.courses.map(c=>({...c,seasonal:c.seasonal??false,year:c.year??null,semester:c.semester??null}))}}
 try{const s=JSON.parse(localStorage.getItem(key));if(valid(s))state=normalize(s)}catch{}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',2600)}
-const saveError='브라우저에 저장하지 못했어요. 기록을 내보내 보관하세요.';
-function store(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{toast(saveError);return false}}
-// 사용자가 바꾼 기록을 저장하고 계정 동기화(sync.js)에 알린다.
-function save(){const saved=store();window.dispatchEvent(new Event('recordsaved'));return saved}
+// 저장에 성공한 기록만 화면과 계정에 반영한다.
+function store(next){
+ try{localStorage.setItem(key,JSON.stringify(next))}
+ catch{
+  const alert=document.querySelector('dialog[open] [role="alert"]');
+  const message='기기에 저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해 주세요.';
+  if(alert)alert.textContent=message;else toast(message);
+  return false
+ }
+ state=next;
+ return true
+}
+function save(next){
+ if(!store(next))return false;
+ window.dispatchEvent(new Event('recordsaved'));
+ return true
+}
 function download(text,name){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
 function earned(cat){return state.courses.filter(c=>c.category===cat&&!['F','NP'].includes(c.grade)).reduce((n,c)=>n+c.credits,0)}
@@ -65,7 +78,7 @@ function renderHero(){
  else{
   const number=el('strong',fmt(r.credits));
   number.append(el('small','학점'));
-  headline.append('졸업까지 최소 ',number)
+  headline.append(el('span','졸업까지 최소'),' ',number)
  }
  $('note').textContent=remainingNote(r);
  // 기준이 없을 때는 먼저 해야 할 ‘졸업 기준’ 버튼을 강조한다.
@@ -81,17 +94,15 @@ function renderHero(){
  }
 
  $('totaltext').textContent=state.totalGoal===null?`총 ${fmt(r.total)}학점 이수`:`총 ${fmt(state.totalGoal)}학점 중 ${fmt(r.total)}학점 이수`;
- $('totalbar').replaceChildren();
- // 기준이 없으면 비율을 알 수 없으므로 막대를 채우지 않는다.
- if(state.totalGoal!==null){
-  const scale=Math.max(state.totalGoal,r.total);
-  for(const cat of order){
-   const credits=earned(cat);
-   if(!credits)continue;
-   const part=el('span',undefined,catClass[cat]);
-   part.style.width=credits/scale*100+'%';
-   $('totalbar').append(part)
-  }
+ // 고리 한 바퀴는 총 기준 학점. 기준이 없으면 비율을 알 수 없으므로 채우지 않는다.
+ const round=2*Math.PI*108,gap=5,scale=state.totalGoal===null?0:Math.max(state.totalGoal,r.total);
+ let start=0;
+ for(const cat of order){
+  const seg=document.querySelector('.seg.'+catClass[cat]),credits=earned(cat),length=scale?credits/scale*round:0;
+  seg.style.strokeDasharray=`${length?Math.max(length-gap,1):0} ${round}`;
+  seg.style.strokeDashoffset=-start-gap/2;
+  seg.firstElementChild.textContent=`${cat} ${fmt(credits)}학점`;
+  start+=length
  }
 }
 
@@ -99,7 +110,7 @@ function renderOverview(){
  $('overview').replaceChildren();
  for(const cat of order){
   const goal=state.goals[cat],n=earned(cat),set=goal!==null,done=set&&n>=goal;
-  const box=el('div',undefined,catClass[cat]),head=el('div',undefined,'categoryhead');
+  const box=el('div',undefined,'category '+catClass[cat]),head=el('div',undefined,'categoryhead');
   head.append(el('h2',cat),el('span',!set?'기준 없음':done?'✓ 충족':`${fmt(goal-n)}학점 남음`,done?'status done':'status'));
   const numbers=el('p',undefined,'numbers');
   numbers.append(el('strong',fmt(n)),set?` / ${fmt(goal)}학점`:'학점');
@@ -113,7 +124,7 @@ function renderOverview(){
 }
 
 function courseRow(c){
- const excluded=notEarned.includes(c.grade),item=el('li');
+ const excluded=notEarned.includes(c.grade),item=el('li',undefined,'courseitem');
  const row=el('button',undefined,'course '+catClass[c.category]+(excluded?' excluded':'')+(c.seasonal?' seasonal':''));
  row.type='button';
  row.dataset.course=c.id;
@@ -135,19 +146,22 @@ function semesterPanel(year,semester,rows){
  add.onclick=()=>openAdd(year,semester);
  head.append(el('h4',`${semester}학기`));
  if(rows.length)head.append(el('span',`${fmt(groupCredits(rows))}학점`));
- const semesterGpa=gpa(null,state.courses.filter(c=>c.year===year&&c.semester===semester));
- head.append(el('span',`평점 ${semesterGpa===null?'—':semesterGpa.toFixed(2)}`,'semestergpa'));
+ const semesterGpa=gpa(null,rows);
+ if(semesterGpa!==null)head.append(el('span',`평점 ${semesterGpa.toFixed(2)}`,'semestergpa'));
  head.append(add);
- panel.append(head,rows.length?courseList(rows):el('p',filter==='전체'?'아직 과목이 없어요':'이 분류의 과목이 없어요','semesterempty'));
+ panel.append(head);
+ if(rows.length)panel.append(courseList(rows));
+ // 기록이 통째로 비었으면 목록 위의 안내 하나로 충분하다.
+ else if(state.courses.length)panel.append(el('p',filter==='전체'?'아직 과목이 없어요':'이 분류의 과목이 없어요','semesterempty'));
  return panel
 }
 function renderCourses(){
  $('sort').value=state.sortMode;
- $('count').textContent=state.courses.length;
- $('listhint').hidden=!state.courses.length;
+ $('listhint').textContent=state.courses.length?'과목을 누르면 수정하거나 삭제할 수 있어요.':'아직 과목이 없어요';
  document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
 
  const rows=sortCourses(state.courses.filter(c=>filter==='전체'||c.category===filter));
+ $('count').textContent=filter==='전체'?rows.length:`${rows.length} / ${state.courses.length}`;
  const maxYear=Math.max(4,...state.courses.map(c=>c.year||0));
  $('yeargroups').replaceChildren();
  for(let year=1;year<=maxYear;year++){
@@ -179,7 +193,7 @@ function openCourseDialog(course,title){
  $('submit').textContent=editing?'저장':'추가';
  $('more').hidden=!!editing;
  $('delete').hidden=!editing;
- $('coursedialog').showModal();
+ showForm($('coursedialog'));
  $('name').focus()
 }
 function openEdit(course){openCourseDialog(course,'과목 수정')}
@@ -196,12 +210,30 @@ function focusCourse(id){
 }
 
 // --- 화면 연결: 테스트는 이 줄 위까지만 실행한다 ---
+function showForm(dialog){
+ const form=dialog.querySelector('form');
+ dialog.querySelector('[role="alert"]').textContent='';
+ let outside=false;
+ const values=()=>JSON.stringify([...form.querySelectorAll('input,select')].map(field=>
+  [field.value,field.checked,field.validity.badInput]));
+ const initial=values();
+ const onBackdrop=e=>{
+  const r=dialog.getBoundingClientRect();
+  return e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)
+ };
+ dialog.onpointerdown=e=>{outside=onBackdrop(e)};
+ dialog.onclick=e=>{
+  if(outside&&onBackdrop(e)&&values()===initial)dialog.close();
+  outside=false
+ };
+ if(!dialog.open)dialog.showModal()
+}
 grades.forEach(g=>$('grade').append(el('option',g)));
 for(const cat of order){
  const label=el('label',undefined,'choice '+catClass[cat]),input=el('input');
  Object.assign(input,{type:'radio',name:'category',value:cat,required:true});
  input.setAttribute('aria-label',cat);
- label.append(input,el('span',categoryLabel(cat)));
+ label.append(input,el('span',cat));
  $('categories').append(label)
 }
 for(const cat of ['전체',...order]){
@@ -219,7 +251,7 @@ for(const [id,text,max] of [['goal-total','총 졸업 학점',600],...order.map(
  $('goalfields').append(row)
 }
 
-$('sort').onchange=()=>{state.sortMode=$('sort').value;save();renderCourses()};
+$('sort').onchange=()=>{if(save({...state,sortMode:$('sort').value}))renderCourses();else $('sort').value=state.sortMode};
 $('add').onclick=()=>{
  // 이어서 입력하기 쉽도록 마지막으로 등록한 학기에서 시작한다.
  const last=state.courses.findLast(c=>c.year&&c.semester);
@@ -227,51 +259,58 @@ $('add').onclick=()=>{
 };
 $('cancel').onclick=()=>$('coursedialog').close();
 $('name').oninput=()=>$('name').setCustomValidity('');
+$('courseform').onkeydown=e=>{
+ if(!editing&&e.ctrlKey&&e.key==='Enter'&&!e.isComposing){
+  e.preventDefault();
+  $('courseform').requestSubmit($('more'))
+ }
+};
 $('courseform').onsubmit=e=>{
  e.preventDefault();
  const c=readCourse(),keepOpen=e.submitter===$('more');
  if(!c.name){$('name').setCustomValidity('과목명을 입력하세요.');$('name').reportValidity();return}
- if(editing)state.courses=state.courses.map(x=>x.id===editing?c:x);else state.courses.push(c);
+ $('formstatus').textContent='';
+ const courses=editing?state.courses.map(x=>x.id===editing?c:x):[...state.courses,c];
+ if(!save({...state,courses}))return;
  // 다른 분류로 저장한 과목이 필터에 가려지지 않게 한다.
  if(filter!=='전체'&&filter!==c.category)filter='전체';
- const saved=save();
  render();
  if(keepOpen){
-  $('formstatus').textContent=saved?`‘${c.name}’ 과목을 추가했어요.`:saveError;
+  $('formstatus').textContent=`‘${c.name}’ 과목을 추가했어요.`;
   $('name').value='';
+  showForm($('coursedialog'));
   $('name').focus();
   return
  }
  $('coursedialog').close();
  focusCourse(c.id);
- if(saved)toast('과목을 저장했어요.')
+ toast('과목을 저장했어요.')
 };
 $('delete').onclick=()=>{
  const course=state.courses.find(c=>c.id===editing);
  if(!course||!confirm(`‘${course.name}’ 과목을 삭제할까요?`))return;
- state.courses=state.courses.filter(c=>c.id!==editing);
- const saved=save();
+ if(!save({...state,courses:state.courses.filter(c=>c.id!==editing)}))return;
  render();
  $('coursedialog').close();
  $('add').focus({preventScroll:true});
- if(saved)toast('과목을 삭제했어요.')
+ toast('과목을 삭제했어요.')
 };
 
 $('opengoals').onclick=()=>{
  $('goal-total').value=state.totalGoal??'';
  cats.forEach(cat=>{$('goal-'+cat).value=state.goals[cat]??''});
- $('goalsdialog').showModal()
+ showForm($('goalsdialog'));
+ $('goal-total').focus()
 };
 $('cancelgoals').onclick=()=>$('goalsdialog').close();
 $('goalsform').onsubmit=e=>{
  e.preventDefault();
  const read=id=>$(id).value===''?null:Number($(id).value);
- state.totalGoal=read('goal-total');
- cats.forEach(cat=>{state.goals[cat]=read('goal-'+cat)});
- const saved=save();
+ const goals=Object.fromEntries(cats.map(cat=>[cat,read('goal-'+cat)]));
+ if(!save({...state,totalGoal:read('goal-total'),goals}))return;
  render();
  $('goalsdialog').close();
- if(saved)toast('졸업 기준을 저장했어요.')
+ toast('졸업 기준을 저장했어요.')
 };
 
 $('export').onclick=()=>download(JSON.stringify(state,null,2),'졸업체크-기록.json');
@@ -284,10 +323,9 @@ $('file').onchange=async e=>{
   const s=JSON.parse(await f.text());
   if(!valid(s))throw Error();
   if(state.courses.length&&!confirm('현재 기록을 불러온 기록으로 교체할까요?'))return;
-  state=normalize(s);
-  const saved=save();
+  if(!save(normalize(s)))return;
   render();
-  if(saved)toast('기록을 불러왔어요.')
+  toast('기록을 불러왔어요.')
  }catch{toast('올바른 졸업 체크 기록 파일을 선택하세요.')}finally{e.target.value=''}
 };
 // 다른 탭에서 바꾼 기록을 따라간다. 그러지 않으면 이 탭의 오래된 기록이 덮어쓴다.

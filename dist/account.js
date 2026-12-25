@@ -8,6 +8,9 @@ let user = null;
 function summary(title, text) {
   const s = JSON.parse(text), button = [el('span', title)];
   button.push(el('small', `과목 ${s.courses.length}개 · ${fmt(groupCredits(s.courses))}학점 이수`));
+  const goal = n => n == null ? '미설정' : fmt(n);
+  const details = order.map(cat => `${categoryLabel(cat)} ${goal(s.goals[cat])}`);
+  button.push(el('small', `졸업 기준(학점) · 총 ${goal(s.totalGoal)} · ${details.join(' · ')}`));
   return button;
 }
 
@@ -43,9 +46,7 @@ const sync = cloud && createSync({
   device: {
     read: () => canon(state),
     write(text) {
-      const before = state;
-      state = normalize({ ...JSON.parse(text), sortMode: state.sortMode });
-      if (!store()) { state = before; return false; }
+      if (!store(normalize({ ...JSON.parse(text), sortMode: state.sortMode }))) return false;
       render();
       return true;
     },
@@ -54,21 +55,28 @@ const sync = cloud && createSync({
   ask,
 });
 
-const say = text => { $('syncstatus').textContent = text; };
+function say(text, state = '') {
+  $('syncstatus').dataset.state = state;
+  $('syncstatus').textContent = text;
+}
 
 async function run() {
   if (!user) return;
   const { uid } = user;
+  if (!navigator.onLine) return say('오프라인, 연결되면 저장', 'error');
+  if (dialogs.some(d => d.open)) return say('기기에 저장됨');
   if (!sync.isSaved(uid)) say('계정에 저장 중…');
   try {
     const result = await sync.run(uid);
     if (user?.uid !== uid) return;
     if (result === 'undecided') { await cloud.logout(); return; }
+    if (!navigator.onLine) return say('오프라인, 연결되면 저장', 'error');
+    if (result === 'waiting') say('기기에 저장됨');
     if (result === 'synced') say('계정에 저장됨');
-    if (result === 'failed') say('이 기기에 저장하지 못함');
+    if (result === 'failed') say('이 기기에 저장하지 못함', 'error');
   } catch (error) {
     console.error(error);
-    if (user?.uid === uid) say(navigator.onLine ? '계정에 저장하지 못함' : '오프라인, 연결되면 저장');
+    if (user?.uid === uid) say(navigator.onLine ? '계정에 저장하지 못함' : '오프라인, 연결되면 저장', 'error');
   }
 }
 
@@ -95,16 +103,20 @@ if (cloud) {
     toast('로그아웃했어요. 기록은 계정에 보관돼 있어요.');
   };
   cloud.watchUser(next => {
+    const signedOut = user && !next;
     user = next;
     $('account').hidden = false;
     $('login').hidden = !!user;
     $('logout').hidden = !user;
-    $('account').title = user?.email ?? '';
+    $('email').textContent = $('email').title = user?.email ?? '';
+    $('email').hidden = !user?.email;
+    if (signedOut) $('login').focus();
     say('');
     run();
   });
   window.addEventListener('recordsaved', run);
   window.addEventListener('online', run);
+  window.addEventListener('offline', run);
   window.addEventListener('focus', run);
   dialogs.forEach(d => d.addEventListener('close', run));
 }

@@ -31,3 +31,39 @@ test('입력하지 않은 기준은 0점 기준과 구분해 안내',()=>{const 
  test('학기별 평점은 다른 학기와 분리해 계산하고 P·NP만 있으면 미표시',()=>{const ctx=context();ctx.payload={...record,courses:[['A+',3,1],['F',1,1],['P',2,1],['B',3,2],['NP',2,2]].map(([grade,credits,semester],i)=>({...record.courses[0],id:String(i),grade,credits,year:1,semester}))};vm.runInContext('state=normalize(payload)',ctx);assert.equal(vm.runInContext('gpa(null,state.courses.filter(c=>c.semester===1))',ctx),3.375);assert.equal(vm.runInContext('gpa(null,state.courses.filter(c=>c.semester===2))',ctx),3);assert.equal(vm.runInContext("gpa(null,state.courses.filter(c=>['P','NP'].includes(c.grade)))",ctx),null)});
 
 test('모든 정렬에서 계절 과목은 맨 아래에 모이고 각 그룹의 정렬과 원본은 보존',()=>{const ctx=context();ctx.payload=[['s1','가','전공',true],['r1','다','일반교양',false],['s2','나','MSC',true],['r2','라','전공',false]].map(([id,name,category,seasonal])=>({...record.courses[0],id,name,category,seasonal}));for(const [mode,expected] of [['registered','r1,r2,s1,s2'],['category','r2,r1,s1,s2'],['name','r1,r2,s1,s2']])assert.equal(vm.runInContext(`sortCourses(payload,'${mode}').map(c=>c.id).join(',')`,ctx),expected);assert.equal(ctx.payload.map(c=>c.id).join(','),'s1,r1,s2,r2')});
+
+test('필터 중에는 과목 수와 학기 학점·평점이 모두 보이는 과목 기준',()=>{
+ const ctx=context();
+ const node=()=>({children:[],dataset:{},append(...x){this.children.push(...x)},replaceChildren(){this.children=[]},setAttribute(){}});
+ const nodes={},text=n=>typeof n==='string'?n:(n.textContent??'')+n.children.map(text).join(' ');
+ ctx.document={createElement:node,getElementById:id=>nodes[id]??=node(),querySelectorAll:()=>[]};
+ ctx.payload={...record,courses:[['전공','A+'],['MSC','C'],['MSC','C']].map(([category,grade],i)=>({...record.courses[0],id:String(i),category,grade,year:1,semester:1}))};
+ vm.runInContext('state=normalize(payload);renderCourses()',ctx);
+ assert.equal(nodes.count.textContent,3);
+ assert.match(text(nodes.yeargroups),/9학점 평점 2\.83/);
+ vm.runInContext("filter='전공';renderCourses()",ctx);
+ assert.equal(nodes.count.textContent,'1 / 3');
+ assert.match(text(nodes.yeargroups),/3학점 평점 4\.50/);
+ vm.runInContext("filter='공통교양';renderCourses()",ctx);
+ assert.equal(nodes.count.textContent,'0 / 3');
+ assert.doesNotMatch(text(nodes.yeargroups),/평점/);
+});
+
+test('기기 저장 실패 후 다시 추가해도 과목과 동기화 알림은 한 번만 반영',()=>{
+ const ctx=context(record),alert={},events=[];
+ ctx.document.querySelector=()=>alert;
+ ctx.Event=Event;
+ ctx.window={dispatchEvent:e=>events.push(e.type)};
+ ctx.localStorage.setItem=()=>{throw Error('quota')};
+ const add="save({...state,courses:[...state.courses,{...state.courses[0],id:'new'}]})";
+ assert.equal(vm.runInContext(add,ctx),false);
+ assert.match(alert.textContent,/저장하지 못했어요/);
+ assert.equal(vm.runInContext('state.courses.length',ctx),1);
+ assert.deepEqual(events,[]);
+ let written;
+ ctx.localStorage.setItem=(_,text)=>{written=JSON.parse(text)};
+ assert.equal(vm.runInContext(add,ctx),true);
+ assert.deepEqual(written.courses.map(c=>c.id),['old','new']);
+ assert.equal(vm.runInContext('state.courses.length',ctx),2);
+ assert.deepEqual(events,['recordsaved']);
+});
