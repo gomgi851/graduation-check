@@ -112,8 +112,9 @@ function renderOverview(){
   const goal=state.goals[cat],n=earned(cat),set=goal!==null,done=set&&n>=goal;
   const box=el('div',undefined,'category '+catClass[cat]),head=el('div',undefined,'categoryhead');
   head.append(el('h2',cat),el('span',!set?'기준 없음':done?'✓ 충족':`${fmt(goal-n)}학점 남음`,done?'status done':'status'));
-  const numbers=el('p',undefined,'numbers');
-  numbers.append(el('strong',fmt(n)),set?` / ${fmt(goal)}학점`:'학점');
+  const numbers=el('p',undefined,'numbers'),unit=el('span',undefined,'goal');
+  if(set)unit.append(el('span','/ '),el('span',`${fmt(goal)}학점`));else unit.append('학점');
+  numbers.append(el('strong',fmt(n)),' ',unit);
   const bar=el('div',undefined,'bar'),fill=el('span');
   bar.setAttribute('aria-hidden','true');
   fill.style.width=(!set?0:done?100:n/goal*100)+'%';
