@@ -393,10 +393,10 @@ dialog [role="alert"]:not(:empty) { margin-bottom: 12px; font-size: var(--text-s
   .hero { grid-template-columns: 200px minmax(0, 1fr); padding: 16px 20px; column-gap: 20px; }
   .gpa { grid-column: 1 / -1; display: flex; gap: 32px; }
 }
-/* 휴대폰: 상단은 두 줄, 자주 쓰는 버튼은 엄지가 닿는 아래쪽에 고정한다 */
+/* 휴대폰: 상단은 두 줄, 자주 쓰는 버튼은 엄지가 닿는 아래쪽에 띄워 고정한다 */
 @media (max-width: 600px) {
   :root { --gutter: 12px; }
-  body { padding-bottom: 76px; }
+  body { padding-bottom: 92px; }
   .topbar { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin-block: 12px; padding: 8px 8px 8px 16px; }
   .account { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; margin: 0; padding: 0; border: 0; line-height: 1.35; text-align: right; }
   #email { max-width: 170px; }
@@ -405,12 +405,12 @@ dialog [role="alert"]:not(:empty) { margin-bottom: 12px; font-size: var(--text-s
   #login { font-size: var(--text-s); }
   .tabs { grid-column: 1 / -1; order: 1; margin-left: -8px; padding: 4px; border-radius: 12px; background: rgb(40 56 78 / .09); }
   .tabs a { flex: 1 1 auto; justify-content: center; }
-  .topactions, .yearnav { display: flex; gap: 8px; position: fixed; inset: auto 0 0; z-index: 2; padding: 10px 12px; border-top: 1px solid rgb(255 255 255 / .8); background: #e2eaf3; box-shadow: 0 -10px 24px -12px rgb(38 56 82 / .4); }
+  .topactions, .yearnav { display: flex; gap: 8px; position: fixed; inset: auto 12px 18px; z-index: 2; padding: 8px; border-radius: 18px; background: #e2eaf3; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 1px rgb(255 255 255 / .7), 0 14px 30px -8px rgb(25 38 58 / .5); }
   #add { flex: 1; }
   .yearnav { gap: 4px; }
   .yearnav button { flex: 1; min-height: 44px; padding: 0; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); font-weight: 700; }
   .yearnav [aria-current] { background: var(--ink); color: var(--paper); font-weight: 800; }
-  .toast { bottom: 84px; width: max-content; }
+  .toast { bottom: 92px; width: max-content; }
 
   main { gap: 12px; }
   .hero { grid-template-columns: 152px minmax(0, 1fr); gap: 10px 16px; padding: 14px 16px 10px; }
