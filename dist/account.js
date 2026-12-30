@@ -86,7 +86,7 @@ if (cloud) {
     try { await cloud.login(); } catch (error) {
       if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(error.code)) return;
       console.error(error);
-      toast(error.code === 'auth/popup-blocked' ? '브라우저가 로그인 창을 막았어요. 팝업을 허용하고 다시 눌러 주세요.' : '로그인하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+      toast(error.code === 'auth/popup-blocked' ? '로그인 창이 차단됨. 팝업 허용 후 다시 시도' : '로그인 실패. 잠시 뒤 다시 시도');
     }
   };
   $('logout').onclick = async () => {
@@ -95,13 +95,13 @@ if (cloud) {
     if (!user) return;
     const saved = sync.isSaved(uid);
     await cloud.logout();
-    if (!saved) { toast('로그아웃했어요. 계정에 저장하지 못한 기록은 이 기기에 남아 있어요.'); return; }
+    if (!saved) { toast('로그아웃됨. 계정에 저장 못 한 기록은 이 기기에 보관'); return; }
     // 함께 쓰는 컴퓨터에 성적이 남지 않게, 계정에 저장된 것을 확인한 기록만 지운다.
     localStorage.removeItem(key);
     sync.forget();
     state = normalize({ goals: {}, courses: [], sortMode: state.sortMode });
     render();
-    toast('로그아웃했어요. 기록은 계정에 보관돼 있어요.');
+    toast('로그아웃됨. 기록은 계정에 보관');
   };
   cloud.watchUser(next => {
     const signedOut = user && !next;

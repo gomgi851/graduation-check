@@ -57,7 +57,7 @@ test('기기 저장 실패 후 다시 추가해도 과목과 동기화 알림은
  ctx.localStorage.setItem=()=>{throw Error('quota')};
  const add="save({...state,courses:[...state.courses,{...state.courses[0],id:'new'}]})";
  assert.equal(vm.runInContext(add,ctx),false);
- assert.match(alert.textContent,/저장하지 못했어요/);
+ assert.match(alert.textContent,/저장 실패/);
  assert.equal(vm.runInContext('state.courses.length',ctx),1);
  assert.deepEqual(events,[]);
  let written;

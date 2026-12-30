@@ -10,7 +10,7 @@ function store(next){
  try{localStorage.setItem(key,JSON.stringify(next))}
  catch{
   const alert=document.querySelector('dialog[open] [role="alert"]');
-  const message='기기에 저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해 주세요.';
+  const message='기기에 저장 실패. 브라우저 저장 공간 확인 후 다시 시도';
   if(alert)alert.textContent=message;else toast(message);
   return false
  }
@@ -60,8 +60,8 @@ function renderHero(){
  const r=remaining(),headline=$('headline'),none=r.missing.length===cats.length+1;
  headline.replaceChildren();
  headline.className=none||r.credits===0?'message':'';
- if(none)headline.textContent='졸업 기준을 먼저 입력해 주세요';
- else if(r.credits===0)headline.textContent=r.missing.length?'입력한 기준은 모두 채웠어요':'졸업 학점 기준을 모두 채웠어요';
+ if(none)headline.textContent='졸업 기준 입력 필요';
+ else if(r.credits===0)headline.textContent=r.missing.length?'입력한 기준 모두 충족':'졸업 학점 기준 모두 충족';
  else{
   const number=el('strong',fmt(r.credits));
   number.append(el('small','학점'));
@@ -142,7 +142,7 @@ function semesterPanel(year,semester,rows){
 }
 function renderCourses(){
  $('sort').value=state.sortMode;
- $('listhint').textContent=state.courses.length?'':'아직 과목이 없어요';
+ $('listhint').textContent=state.courses.length?'':'과목 없음';
  document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
 
  const rows=sortCourses(state.courses.filter(c=>filter==='전체'||c.category===filter));
@@ -162,7 +162,7 @@ function renderCourses(){
  $('unassigned').replaceChildren();
  if(loose.length){
   const section=el('section',undefined,'unassigned');
-  section.append(el('h2','학기 미지정'),el('p','과목을 눌러 수강 학년과 학기를 정해 주세요.','note'),courseList(loose));
+  section.append(el('h2','학기 미지정'),el('p','과목을 눌러 학년·학기 지정','note'),courseList(loose));
   $('unassigned').append(section)
  }
 }
@@ -254,7 +254,7 @@ $('courseform').onkeydown=e=>{
 $('courseform').onsubmit=e=>{
  e.preventDefault();
  const c=readCourse(),keepOpen=e.submitter===$('more');
- if(!c.name){$('name').setCustomValidity('과목명을 입력하세요.');$('name').reportValidity();return}
+ if(!c.name){$('name').setCustomValidity('과목명 입력 필요');$('name').reportValidity();return}
  $('formstatus').textContent='';
  const courses=editing?state.courses.map(x=>x.id===editing?c:x):[...state.courses,c];
  if(!save({...state,courses}))return;
@@ -262,7 +262,7 @@ $('courseform').onsubmit=e=>{
  if(filter!=='전체'&&filter!==c.category)filter='전체';
  render();
  if(keepOpen){
-  $('formstatus').textContent=`‘${c.name}’ 과목을 추가했어요.`;
+  $('formstatus').textContent=`‘${c.name}’ 추가됨`;
   $('name').value='';
   showForm($('coursedialog'));
   $('name').focus();
@@ -270,16 +270,16 @@ $('courseform').onsubmit=e=>{
  }
  $('coursedialog').close();
  focusCourse(c.id);
- toast('과목을 저장했어요.')
+ toast('저장됨')
 };
 $('delete').onclick=()=>{
  const course=state.courses.find(c=>c.id===editing);
- if(!course||!confirm(`‘${course.name}’ 과목을 삭제할까요?`))return;
+ if(!course||!confirm(`‘${course.name}’ 삭제?`))return;
  if(!save({...state,courses:state.courses.filter(c=>c.id!==editing)}))return;
  render();
  $('coursedialog').close();
  $('add').focus({preventScroll:true});
- toast('과목을 삭제했어요.')
+ toast('삭제됨')
 };
 
 $('opengoals').onclick=()=>{
@@ -298,7 +298,7 @@ $('goalsform').onsubmit=e=>{
  if(!save({...state,totalGoal:read('goal-total'),goals}))return;
  render();
  $('goalsdialog').close();
- toast('졸업 기준을 저장했어요.')
+ toast('졸업 기준 저장됨')
 };
 
 $('export').onclick=()=>{$('infodialog').close();download(JSON.stringify(state,null,2),'졸업체크-기록.json')};
@@ -310,11 +310,11 @@ $('file').onchange=async e=>{
   if(f.size>2000000)throw Error();
   const s=JSON.parse(await f.text());
   if(!valid(s))throw Error();
-  if((state.courses.length||state.taken.length||state.planned.length)&&!confirm('현재 기록을 불러온 기록으로 교체할까요?'))return;
+  if((state.courses.length||state.taken.length||state.planned.length)&&!confirm('현재 기록을 불러온 기록으로 교체?'))return;
   if(!save(normalize(s)))return;
   render();
-  toast('기록을 불러왔어요.')
- }catch{toast('올바른 졸업 체크 기록 파일을 선택하세요.')}finally{e.target.value=''}
+  toast('기록 불러옴')
+ }catch{toast('졸업 체크 기록 파일이 아님')}finally{e.target.value=''}
 };
 // 다른 탭에서 바꾼 기록을 따라간다. 그러지 않으면 이 탭의 오래된 기록이 덮어쓴다.
 window.addEventListener('storage',e=>{
