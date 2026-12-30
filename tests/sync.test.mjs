@@ -97,3 +97,17 @@ test('수강 체크: 없으면 이전 형식과 같고, 누른 순서와 무관�
   assert.equal(decide(canon({ ...none, planned: ['가'] }), null, rec('a')), 'ask');
   assert.notEqual(canon({ ...s, planned: ['가'] }), canon({ ...s, taken: ['가'] }));
 });
+test('내용이 같으면 내부 번호나 순서가 달라도 묻지 않고, 하나라도 다르면 묻는다', async () => {
+  const s = JSON.parse(rec('a', 'b'));
+  const same = canon({ ...s, goals: { 전공: 60 }, courses: s.courses.map(c => ({ ...c, id: 'x' + c.id })).reverse() });
+  const t = setup({ local: same, cloud: rec('a', 'b') });
+  assert.equal(await t.sync.run('u'), 'synced');
+  assert.equal(t.asked.length, 0);
+  assert.equal(t.account.text, same);
+  assert.equal(t.sync.isSaved('u'), true);
+  for (const change of [{ grade: 'B' }, { credits: 2 }, { semester: 2 }, { seasonal: true }, { name: 'c' }])
+    assert.equal(decide(canon({ ...s, courses: [s.courses[0], { ...s.courses[1], id: 'y', ...change }] }), null, rec('a', 'b')), 'ask');
+  assert.equal(decide(rec('a', 'a'), null, rec('a')), 'ask');
+  assert.equal(decide(canon({ ...s, totalGoal: 120 }), null, rec('a', 'b')), 'ask');
+  assert.equal(decide(canon({ ...s, planned: ['가'] }), null, rec('a', 'b')), 'ask');
+});

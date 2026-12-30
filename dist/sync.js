@@ -15,6 +15,12 @@ export function canon(s) {
   });
 }
 
+// 사용자에게 보이는 내용만 남긴다. 과목의 내부 번호와 입력 순서만 다른 기록은 같은 기록이다.
+function content(text) {
+  const s = JSON.parse(canon(JSON.parse(text)));
+  return JSON.stringify([s.totalGoal, Object.entries(s.goals).sort(), s.courses.map(({ id, ...c }) => JSON.stringify(c)).sort(), s.taken, s.planned]);
+}
+
 function isEmpty(text) {
   const s = JSON.parse(text);
   return !s.courses.length && !s.taken?.length && !s.planned?.length && s.totalGoal === null && Object.values(s.goals).every(g => g === null);
@@ -24,6 +30,7 @@ function isEmpty(text) {
 export function decide(local, base, cloud) {
   if (local === cloud) return 'same';
   if (cloud === null) return 'push';
+  if (content(local) === content(cloud)) return 'push'; // 물을 것 없이 표기만 맞춘다
   // 비어 있는 기록이 계정의 기록을 말없이 지우지 못하게 한다.
   if (isEmpty(local)) return base === null || base === local ? 'pull' : 'ask';
   // 빈 브라우저에서 먼저 로그인한 경우: 계정의 기록이 비어 있으면 물을 것이 없다.
