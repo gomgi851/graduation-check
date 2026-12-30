@@ -23,15 +23,12 @@ const curriculum=[
 
 // --- 화면 연결: 테스트는 이 줄 위까지만 실행한다 ---
 function renderCurriculum(){
- const count=(list,year)=>curriculum.filter(c=>list.includes(c.name)&&c.term>>1===year).length;
- const text=year=>`수강 ${count(state.taken,year)} · 예정 ${count(state.planned,year)}`;
  document.querySelectorAll('[data-subject]').forEach(b=>{
   const name=b.dataset.subject,mark=state.taken.includes(name)?'taken':state.planned.includes(name)?'planned':'';
   b.dataset.mark=mark;
   b.querySelector('.mark use').setAttribute('href',`#${mark||'taken'}`);
   b.setAttribute('aria-label',`${b.dataset.label}. ${{taken:'수강함',planned:'수강 예정'}[mark]??'표시 없음'}`)
  });
- document.querySelectorAll('[data-year]').forEach(e=>{e.textContent=text(Number(e.dataset.year))})
 }
 {
  const icon=(id,cls)=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;

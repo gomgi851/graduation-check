@@ -115,8 +115,8 @@ select {
 
 /* 상단 */
 /* 유리판 폭은 최대 1600px */
-.topbar, main, footer { width: min(calc(100% - 2 * var(--gutter)), 1600px); margin-inline: auto; }
-main { display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
+.topbar, main { width: min(calc(100% - 2 * var(--gutter)), 1600px); margin-inline: auto; }
+main { padding-bottom: 32px; display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
 .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-block: 16px; padding: 10px 12px 10px 22px; border-radius: 18px; }
 /* 설명은 화면에 늘어놓지 않고 i 버튼 하나에 모은다 */
 .info { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); }
@@ -135,11 +135,14 @@ main { display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
 .steps li:nth-child(1) { background: #a9b5c4; }
 .steps li:nth-child(2) { background: #8fd3c8; }
 .steps li + li::before { content: ""; position: absolute; left: -15px; width: 7px; height: 7px; border: solid var(--control); border-width: 2px 2px 0 0; transform: rotate(45deg); }
-#infodialog .dialogactions { justify-content: flex-end; margin-top: 16px; }
+#infodialog .dialogactions { margin-top: 16px; }
+#infodialog .primary { margin-left: auto; }
 .brand { display: flex; align-items: center; gap: 2px; font-size: var(--text-l); font-weight: 800; white-space: nowrap; }
 .topactions { display: flex; gap: 8px; }
 .account { display: flex; align-items: center; gap: 8px; min-width: 0; margin-left: auto; padding-right: 12px; border-right: 1px solid var(--line); color: var(--muted); font-size: var(--text-s); }
 #email { max-width: 180px; }
+/* 잘 저장될 때는 조용히, 문제가 있을 때만 보인다 */
+#syncstatus:not([data-state="error"]) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #syncstatus[data-state="error"], dialog [role="alert"] { color: var(--danger); font-weight: 700; }
 .account span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #login { display: flex; align-items: center; gap: 8px; color: var(--ink); font-size: var(--text-m); }
@@ -182,7 +185,7 @@ main { display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
 
 /* 분류별 현황: 한 줄에 이름, 막대, 학점, 상태 */
 .overview { margin-top: 12px; border-top: 1px solid var(--line); }
-.category { display: grid; grid-template-columns: 104px minmax(60px, 1fr) 124px 80px; align-items: center; gap: 20px; min-height: 37px; border-bottom: 1px solid var(--line); }
+.category { display: grid; grid-template-columns: 104px minmax(60px, 1fr) 124px; align-items: center; gap: 20px; min-height: 37px; border-bottom: 1px solid var(--line); }
 .categoryhead { display: contents; }
 .categoryhead h2 { display: flex; align-items: center; gap: 8px; font-size: var(--text-m); }
 .categoryhead h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
@@ -192,8 +195,6 @@ main { display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
 .numbers { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; order: 2; color: var(--muted); white-space: nowrap; }
 .goal { display: flex; justify-content: space-between; min-width: 58px; }
 .numbers strong { color: var(--ink); font-size: var(--text-l); font-weight: 800; }
-.status { order: 3; color: var(--muted); font-size: var(--text-s); text-align: right; white-space: nowrap; }
-.status.done { color: var(--ink); font-weight: 700; }
 
 /* 과목 목록 */
 .list { min-width: 0; padding: 18px 28px 8px; border-radius: var(--radius-l); }
@@ -221,7 +222,6 @@ main { display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
 .semesterhead h4 { font-size: var(--text-m); font-weight: 800; }
 .semesteradd { min-height: 36px; margin: 0 -8px 0 auto; padding: 4px 8px; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); font-size: var(--text-s); font-weight: 700; }
 .semesteradd:hover { background: var(--soft); color: var(--ink); }
-.semesterempty { color: var(--muted); font-size: var(--text-s); }
 
 .courseitem { border-top: 1px solid var(--line); }
 /* 배경과 포커스 선이 글자에 붙지 않게 좌우로 8px씩 넓힌다. */
@@ -269,10 +269,11 @@ main { display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
 
 /* 이수체계도: 학기가 열 8개, 줄 높이 84px. 연결선(.flow)은 열 하나를 100으로 그려 폭에 맞춰 늘린다. */
 .curriculum { min-width: 0; padding: 18px 28px 20px; border-radius: var(--radius-l); }
-.curriculum h1 { margin: 0; font-size: var(--text-xl); font-weight: 800; }
-.yearnav, .yearjump { display: none; }
+/* 탭에 이름이 있으니 화면에서는 감추고 읽어 주기만 한다 */
+.curriculum h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.yearnav { display: none; }
 /* 과목 왼쪽 끝이 제목과 같은 줄에 서도록 과목 여백만큼 밖으로 넓힌다 */
-.mapscroll { margin: 12px -8px 0; overflow-x: auto; }
+.mapscroll { margin: 0 -8px; overflow-x: auto; }
 .maphead, .map { min-width: 1240px; }
 .maphead { display: grid; grid-template-columns: repeat(8, 1fr); }
 .maphead .yearhead { grid-column: span 2; margin-inline: 8px; }
@@ -323,19 +324,6 @@ main { display: grid; gap: 16px; font-variant-numeric: tabular-nums; }
 .subject[data-mark="planned"] { --bg: #8fd3c8; background: linear-gradient(145deg, rgb(255 255 255 / .3), transparent 55%) var(--bg); }
 .subject[data-mark="taken"] .mark, .subject[data-mark="planned"] .mark { visibility: visible; }
 
-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 16px 32px;
-  flex-wrap: wrap;
-  padding: 24px 28px 40px;
-  color: var(--ink);
-  font-size: var(--text-s);
-  word-break: keep-all;
-}
-.footactions { display: flex; gap: 8px; }
-
 /* 입력창 */
 dialog {
   width: min(480px, calc(100% - 32px));
@@ -364,7 +352,6 @@ dialog h2 { margin-bottom: 16px; }
 .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .formstatus { min-height: 24px; margin-block: 4px 8px; color: var(--muted); font-size: var(--text-s); overflow-wrap: anywhere; }
 dialog [role="alert"]:not(:empty) { margin-bottom: 12px; font-size: var(--text-s); word-break: keep-all; }
-#more small { font-size: var(--text-s); color: var(--muted); }
 .dialogactions { display: flex; flex-wrap: wrap; gap: 8px; }
 .dialogactions .quiet { margin-left: auto; }
 .goalfield { display: grid; grid-template-columns: 1fr 112px auto; align-items: center; gap: 10px; padding-block: 8px; border-top: 1px solid var(--line); }
@@ -398,10 +385,8 @@ dialog [role="alert"]:not(:empty) { margin-bottom: 12px; font-size: var(--text-s
   :root { --gutter: 12px; }
   body { padding-bottom: 92px; }
   .topbar { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin-block: 12px; padding: 8px 8px 8px 16px; }
-  .account { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; margin: 0; padding: 0; border: 0; line-height: 1.35; text-align: right; }
-  #email { max-width: 170px; }
-  #syncstatus { grid-column: 1; }
-  #login, #logout { grid-column: 2; grid-row: 1 / 3; }
+  .account { margin: 0; padding: 0; border: 0; }
+  #email { display: none; }
   #login { font-size: var(--text-s); }
   .tabs { grid-column: 1 / -1; order: 1; margin-left: -8px; padding: 4px; border-radius: 12px; background: rgb(40 56 78 / .09); }
   .tabs a { flex: 1 1 auto; justify-content: center; }
@@ -422,7 +407,7 @@ dialog [role="alert"]:not(:empty) { margin-bottom: 12px; font-size: var(--text-s
   .gpa { grid-column: auto; display: grid; gap: 10px; min-width: 0; padding: 14px 18px; }
   .overview { margin-top: 8px; }
   .bar span { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 60%, var(--ink)); }
-  .category { grid-template-columns: 1fr auto 76px; gap: 4px 10px; padding-block: 5px 6px; }
+  .category { grid-template-columns: 1fr auto; gap: 4px 10px; padding-block: 5px 6px; }
   .category:last-child { border-bottom: 0; }
   .bar { order: 4; grid-column: 1 / -1; }
 
@@ -432,20 +417,14 @@ dialog [role="alert"]:not(:empty) { margin-bottom: 12px; font-size: var(--text-s
   .filter { flex: 1; padding-inline: 4px; }
   .board { grid-template-columns: minmax(0, 1fr); }
   .semester { padding-bottom: 16px; }
-  .yearjump { display: flex; gap: 6px; margin-top: 8px; }
-  .yearjump button { flex: 1; min-height: 44px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-s); background: rgb(255 255 255 / .55); font-size: var(--text-s); font-weight: 700; }
-  .year { scroll-margin-top: 8px; }
   .coursetitle { white-space: normal; word-break: break-all; }
 
   /* 이수체계도: PC와 같은 표를 작게 줄여 옆으로 민다. 줄 56px, 학기 110px */
   .curriculum { padding: 14px 0 16px; }
-  /* 제목은 바로 위 탭에 있으므로 화면에서는 감추고 읽어 주기만 한다 */
-  .curriculum h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .mapscroll { margin: 0; padding-inline: 10px; overscroll-behavior-x: contain; }
   .maphead, .map { width: 880px; min-width: 0; }
   .maphead .yearhead { margin-inline: 6px; padding-bottom: 4px; }
   .maphead .yearhead h3 { font-size: var(--text-m); }
-  .maphead .yearhead span { font-size: 12px; }
   .maphead h4 { padding: 6px 6px 2px; font-size: var(--text-s); }
   .map { height: 728px; }
   .bsmgroup { top: 114px; height: 52px; border-radius: 10px; }
@@ -457,11 +436,8 @@ dialog [role="alert"]:not(:empty) { margin-bottom: 12px; font-size: var(--text-s
   .mark { right: -4px; }
 
   .info { width: 44px; height: 44px; }
-  footer { padding: 16px 0 24px; }
-  .footactions, .footactions .button { flex: 1; }
   dialog { padding: 20px; }
   .choices { grid-template-columns: repeat(2, 1fr); }
-  #more small { display: none; }
 }
 /* 터치 화면: 누르는 영역을 키우고, 입력할 때 iOS가 화면을 확대하지 않게 한다. */
 @media (pointer: coarse) {

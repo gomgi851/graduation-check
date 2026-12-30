@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>졸업 체크</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="졸업 체크">
+<meta name="theme-color" content="#d3dde8">
 <link rel="preload" href="fonts/NanumSquareNeo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css?v=e415ef849843">
+<link rel="stylesheet" href="styles.css?v=f6274b054cc5">
 </head>
 <body>
 <header class="topbar glass">
@@ -48,12 +52,10 @@
       <h2 id="listtitle">이수 과목 <span id="count">0</span></h2>
       <div class="filters" id="filters" role="group" aria-label="분류 필터"></div>
       <div class="sortcontrol">
-        <label for="sort">정렬</label>
-        <select id="sort"><option value="category">분류순</option><option value="registered">등록순</option><option value="name">과목명순</option></select>
+        <select id="sort" aria-label="정렬"><option value="category">분류순</option><option value="registered">등록순</option><option value="name">과목명순</option></select>
       </div>
     </div>
     <p class="note" id="listhint"></p>
-    <nav class="yearjump" id="yearjump" aria-label="학년 바로가기"></nav>
     <div class="board" id="yeargroups"></div>
     <div id="unassigned"></div>
   </section>
@@ -67,7 +69,7 @@
     </svg>
     <nav class="yearnav" id="yearnav" aria-label="학년 이동"></nav>
     <div class="mapscroll">
-      <div class="maphead" aria-hidden="true"><div class="yearhead"><h3>1학년</h3><span data-year="0"></span></div><div class="yearhead"><h3>2학년</h3><span data-year="1"></span></div><div class="yearhead"><h3>3학년</h3><span data-year="2"></span></div><div class="yearhead"><h3>4학년</h3><span data-year="3"></span></div><h4>1학기</h4><h4>2학기</h4><h4>1학기</h4><h4>2학기</h4><h4>1학기</h4><h4>2학기</h4><h4>1학기</h4><h4>2학기</h4></div>
+      <div class="maphead" aria-hidden="true"><div class="yearhead"><h3>1학년</h3></div><div class="yearhead"><h3>2학년</h3></div><div class="yearhead"><h3>3학년</h3></div><div class="yearhead"><h3>4학년</h3></div><h4>1학기</h4><h4>2학기</h4><h4>1학기</h4><h4>2학기</h4><h4>1학기</h4><h4>2학기</h4><h4>1학기</h4><h4>2학기</h4></div>
       <div class="map" id="map" role="group" aria-label="과목">
         <svg class="flow" viewBox="0 0 800 1092" preserveAspectRatio="none" aria-hidden="true">
           <path d="M295 42H502M495 462H502M295 546H502M395 630H402M495 630H502M400 630V696Q400 704 405 704H602"/>
@@ -80,13 +82,6 @@
   </section>
 </main>
 
-<footer>
-  <div class="footactions">
-    <button type="button" class="button" id="export">기록 내보내기</button>
-    <button type="button" class="button" id="import">기록 불러오기</button>
-    <input type="file" accept="application/json,.json" id="file" hidden>
-  </div>
-</footer>
 
 <dialog id="coursedialog" aria-labelledby="formtitle">
   <form id="courseform">
@@ -112,7 +107,7 @@
       <button type="button" class="button danger" id="delete" hidden>삭제</button>
       <button type="button" class="button quiet" id="cancel">닫기</button>
       <button class="button primary" id="submit">추가</button>
-      <button class="button" id="more" value="more" aria-keyshortcuts="Control+Enter">저장 후 계속 추가 <small>Ctrl+Enter</small></button>
+      <button class="button" id="more" value="more" aria-keyshortcuts="Control+Enter" title="Ctrl+Enter">저장 후 계속 추가</button>
     </div>
   </form>
 </dialog>
@@ -120,7 +115,6 @@
 <dialog id="goalsdialog" aria-labelledby="goalstitle">
   <form id="goalsform">
     <h2 id="goalstitle">졸업 기준</h2>
-    <p class="note">학교 졸업 요건에 나온 학점을 입력하세요. 모르는 칸은 비워 두세요.</p>
     <div id="goalfields"></div>
     <p role="alert"></p>
     <div class="dialogactions">
@@ -155,7 +149,7 @@
       <div><dt>로그인 전</dt><dd>이 브라우저에만 저장돼요.</dd></div>
       <div><dt>로그인 후</dt><dd>Google 계정에 저장돼 다른 기기에서도 볼 수 있어요.</dd></div>
     </dl>
-    <div class="dialogactions"><button class="button primary">닫기</button></div>
+    <div class="dialogactions"><button type="button" class="button" id="export">기록 내보내기</button><button type="button" class="button" id="import">기록 불러오기</button><input type="file" accept="application/json,.json" id="file" hidden><button class="button primary">닫기</button></div>
   </form>
 </dialog>
 
@@ -170,8 +164,8 @@
 </dialog>
 
 <div class="toast" role="status" id="toast"></div>
-<script src="curriculum.js?v=60c01406b14b"></script>
-<script src="app.js?v=a288de130ef2"></script>
+<script src="curriculum.js?v=5521da74b874"></script>
+<script src="app.js?v=5c6ead68a136"></script>
 <script type="module" src="account.js?v=f866d6aadeee"></script>
 </body>
 </html>

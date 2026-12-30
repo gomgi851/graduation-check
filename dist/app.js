@@ -97,8 +97,8 @@ function renderOverview(){
  for(const cat of order){
   const goal=state.goals[cat],n=earned(cat),set=goal!==null,done=set&&n>=goal;
   const box=el('div',undefined,'category '+catClass[cat]),head=el('div',undefined,'categoryhead');
-  head.append(el('h2',cat),el('span',!set?'기준 없음':done?'✓ 충족':`${fmt(goal-n)}학점 남음`,done?'status done':'status'));
-  const numbers=el('p',undefined,'numbers'),unit=el('span',undefined,'goal');
+  head.append(el('h2',cat));
+  const numbers=el('p',undefined,'numbers'),unit=el('span',undefined,set?'goal':'');
   if(set)unit.append(el('span','/ '),el('span',`${fmt(goal)}학점`));else unit.append('학점');
   numbers.append(el('strong',fmt(n)),' ',unit);
   const bar=el('div',undefined,'bar'),fill=el('span');
@@ -110,8 +110,6 @@ function renderOverview(){
  }
 }
 
-// 키보드로 옮겨 간 뒤 이어서 Tab을 누르면 그 학년부터 시작한다.
-function scrollToHead(e){e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 function courseRow(c){
  const excluded=c.grade==='F',item=el('li',undefined,'courseitem');
  const row=el('button',undefined,'course '+catClass[c.category]+(excluded?' excluded':'')+(c.seasonal?' seasonal':''));
@@ -140,8 +138,6 @@ function semesterPanel(year,semester,rows){
  head.append(add);
  panel.append(head);
  if(rows.length)panel.append(courseList(rows));
- // 기록이 통째로 비었으면 목록 위의 안내 하나로 충분하다.
- else if(state.courses.length)panel.append(el('p',filter==='전체'?'아직 과목이 없어요':'이 분류의 과목이 없어요','semesterempty'));
  return panel
 }
 function renderCourses(){
@@ -150,20 +146,16 @@ function renderCourses(){
  document.querySelectorAll('.filter').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===filter)));
 
  const rows=sortCourses(state.courses.filter(c=>filter==='전체'||c.category===filter));
- $('count').textContent=filter==='전체'?rows.length:`${rows.length} / ${state.courses.length}`;
+ $('count').textContent=rows.length;
  const maxYear=Math.max(4,...state.courses.map(c=>c.year||0));
  $('yeargroups').replaceChildren();
- $('yearjump').replaceChildren();
  for(let year=1;year<=maxYear;year++){
   const yearRows=rows.filter(c=>c.year===year&&c.semester);
   const group=el('section',undefined,'year'),head=el('div',undefined,'yearhead');
-  head.append(el('h3',`${year}학년`),el('span',`${fmt(groupCredits(yearRows))}학점`));
+  head.append(el('h3',`${year}학년`));
+  if(yearRows.length)head.append(el('span',`${fmt(groupCredits(yearRows))}학점`));
   group.append(head,...[1,2].map(s=>semesterPanel(year,s,yearRows.filter(c=>c.semester===s))));
-  $('yeargroups').append(group);
-  const jump=el('button',`${year}학년`);
-  jump.type='button';
-  jump.onclick=()=>scrollToHead(group);
-  $('yearjump').append(jump)
+  $('yeargroups').append(group)
  }
 
  const loose=rows.filter(c=>!c.year||!c.semester);
@@ -309,8 +301,8 @@ $('goalsform').onsubmit=e=>{
  toast('졸업 기준을 저장했어요.')
 };
 
-$('export').onclick=()=>download(JSON.stringify(state,null,2),'졸업체크-기록.json');
-$('import').onclick=()=>$('file').click();
+$('export').onclick=()=>{$('infodialog').close();download(JSON.stringify(state,null,2),'졸업체크-기록.json')};
+$('import').onclick=()=>{$('infodialog').close();$('file').click()};
 $('file').onchange=async e=>{
  const f=e.target.files[0];
  if(!f)return;

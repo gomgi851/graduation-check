@@ -42,10 +42,10 @@ test('필터 중에는 과목 수와 학기 학점·평점이 모두 보이는 �
  assert.equal(nodes.count.textContent,3);
  assert.match(text(nodes.yeargroups),/9학점 평점 2\.83/);
  vm.runInContext("filter='전공';renderCourses()",ctx);
- assert.equal(nodes.count.textContent,'1 / 3');
+ assert.equal(nodes.count.textContent,1);
  assert.match(text(nodes.yeargroups),/3학점 평점 4\.50/);
  vm.runInContext("filter='공통교양';renderCourses()",ctx);
- assert.equal(nodes.count.textContent,'0 / 3');
+ assert.equal(nodes.count.textContent,0);
  assert.doesNotMatch(text(nodes.yeargroups),/평점/);
 });
 
