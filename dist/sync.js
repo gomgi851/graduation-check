@@ -9,12 +9,15 @@ export function canon(s) {
     goals: s.goals,
     courses: s.courses.map(({ id, name, category, credits, grade, year, semester, seasonal }) =>
       ({ id, name, category, credits, grade, year, semester, seasonal })),
+    // 이수체계도에 표시한 과목이 없으면 빼서, 이 항목이 생기기 전의 기록과 같은 글자가 되게 한다.
+    ...(s.taken?.length && { taken: [...s.taken].sort() }),
+    ...(s.planned?.length && { planned: [...s.planned].sort() }),
   });
 }
 
 function isEmpty(text) {
   const s = JSON.parse(text);
-  return !s.courses.length && s.totalGoal === null && Object.values(s.goals).every(g => g === null);
+  return !s.courses.length && !s.taken?.length && !s.planned?.length && s.totalGoal === null && Object.values(s.goals).every(g => g === null);
 }
 
 // base는 이 기기가 마지막으로 계정과 맞춘 기록이다. 어느 쪽이 바뀌었는지 base와 비교해 안다.

@@ -1,7 +1,7 @@
 const cats=['공통교양','일반교양','MSC','전공'],grades=['A+','A','B+','B','C+','C','D+','D','F','P','NP'],key='graduation-check-v1';
-const $=id=>document.getElementById(id);let state={sortMode:"category",totalGoal:null,goals:Object.fromEntries(cats.map(c=>[c,null])),courses:[]},filter='전체',editing=null;
-function valid(s){return s&&(s.totalGoal===undefined||s.totalGoal===null||(Number.isFinite(s.totalGoal)&&s.totalGoal>=0&&s.totalGoal<=600))&&s.goals&&cats.every(c=>(c==='일반교양'&&s.goals[c]===undefined)||s.goals[c]===null||(Number.isFinite(s.goals[c])&&s.goals[c]>=0&&s.goals[c]<=300))&&Array.isArray(s.courses)&&s.courses.every(c=>typeof c.id==='string'&&typeof c.name==='string'&&c.name.trim()&&c.name.length<=100&&cats.includes(c.category)&&grades.includes(c.grade)&&Number.isFinite(c.credits)&&c.credits>0&&c.credits<=30)&&s.courses.every(c=>(c.year===undefined||c.year===null||(Number.isInteger(c.year)&&c.year>=1&&c.year<=6))&&(c.semester===undefined||c.semester===null||[1,2].includes(c.semester)))&&s.courses.every(c=>c.seasonal===undefined||typeof c.seasonal==='boolean')&&new Set(s.courses.map(c=>c.id)).size===s.courses.length}
-function normalize(s){return {sortMode:["category","name","registered"].includes(s.sortMode)?s.sortMode:"category",totalGoal:s.totalGoal??null,goals:Object.fromEntries(cats.map(c=>[c,s.goals[c]??null])),courses:s.courses.map(c=>({...c,seasonal:c.seasonal??false,year:c.year??null,semester:c.semester??null}))}}
+const $=id=>document.getElementById(id);let state={sortMode:"category",totalGoal:null,goals:Object.fromEntries(cats.map(c=>[c,null])),courses:[],taken:[],planned:[]},filter='전체',editing=null;
+function valid(s){return s&&(s.totalGoal===undefined||s.totalGoal===null||(Number.isFinite(s.totalGoal)&&s.totalGoal>=0&&s.totalGoal<=600))&&s.goals&&cats.every(c=>(c==='일반교양'&&s.goals[c]===undefined)||s.goals[c]===null||(Number.isFinite(s.goals[c])&&s.goals[c]>=0&&s.goals[c]<=300))&&Array.isArray(s.courses)&&s.courses.every(c=>typeof c.id==='string'&&typeof c.name==='string'&&c.name.trim()&&c.name.length<=100&&cats.includes(c.category)&&grades.includes(c.grade)&&Number.isFinite(c.credits)&&c.credits>0&&c.credits<=30)&&s.courses.every(c=>(c.year===undefined||c.year===null||(Number.isInteger(c.year)&&c.year>=1&&c.year<=6))&&(c.semester===undefined||c.semester===null||[1,2].includes(c.semester)))&&s.courses.every(c=>c.seasonal===undefined||typeof c.seasonal==='boolean')&&new Set(s.courses.map(c=>c.id)).size===s.courses.length&&[s.taken,s.planned].every(list=>list===undefined||(Array.isArray(list)&&list.length<=200&&list.every(n=>typeof n==='string'&&n.length<=100)))}
+function normalize(s){return {sortMode:["category","name","registered"].includes(s.sortMode)?s.sortMode:"category",totalGoal:s.totalGoal??null,goals:Object.fromEntries(cats.map(c=>[c,s.goals[c]??null])),courses:s.courses.map(c=>({...c,seasonal:c.seasonal??false,year:c.year??null,semester:c.semester??null})),taken:[...new Set(s.taken)],planned:[...new Set(s.planned)].filter(n=>!s.taken?.includes(n))}}
 try{const s=JSON.parse(localStorage.getItem(key));if(valid(s))state=normalize(s)}catch{}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',2600)}
 // 저장에 성공한 기록만 화면과 계정에 반영한다.
@@ -181,7 +181,7 @@ function renderCourses(){
   $('unassigned').append(section)
  }
 }
-function render(){renderHero();renderOverview();renderCourses()}
+function render(){renderHero();renderOverview();renderCourses();renderCurriculum()}
 
 function openCourseDialog(course,title){
  editing=course.id??null;
@@ -323,7 +323,7 @@ $('file').onchange=async e=>{
   if(f.size>2000000)throw Error();
   const s=JSON.parse(await f.text());
   if(!valid(s))throw Error();
-  if(state.courses.length&&!confirm('현재 기록을 불러온 기록으로 교체할까요?'))return;
+  if((state.courses.length||state.taken.length||state.planned.length)&&!confirm('현재 기록을 불러온 기록으로 교체할까요?'))return;
   if(!save(normalize(s)))return;
   render();
   toast('기록을 불러왔어요.')

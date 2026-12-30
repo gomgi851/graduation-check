@@ -1,5 +1,5 @@
 // 로그인 화면과 동기화를 잇는다. state, valid, normalize 같은 이름은 app.js가 만든 것이다.
-import { canon, createSync } from './sync.js';
+import { canon, createSync } from './sync.js?v=93679ad10a10';
 
 const cloud = await import('./cloud.js').catch(() => null); // 못 불러와도 기존 기능은 그대로 쓴다
 const dialogs = [$('coursedialog'), $('goalsdialog')];
@@ -11,6 +11,7 @@ function summary(title, text) {
   const goal = n => n == null ? '미설정' : fmt(n);
   const details = order.map(cat => `${categoryLabel(cat)} ${goal(s.goals[cat])}`);
   button.push(el('small', `졸업 기준(학점) · 총 ${goal(s.totalGoal)} · ${details.join(' · ')}`));
+  if (s.taken?.length || s.planned?.length) button.push(el('small', `이수체계도 · 수강 ${s.taken?.length ?? 0}과목 · 예정 ${s.planned?.length ?? 0}과목`));
   return button;
 }
 

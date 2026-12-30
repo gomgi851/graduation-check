@@ -89,3 +89,11 @@ test('동기화 중에 바뀐 기록도 마저 올린다', async () => {
   await first;
   assert.equal(x.account.text, rec('a', 'b'));
 });
+test('수강 체크: 없으면 이전 형식과 같고, 누른 순서와 무관하며, 체크만 있어도 빈 기록이 아니다', () => {
+  const s = JSON.parse(rec('a')), none = JSON.parse(empty);
+  assert.equal(canon({ ...s, taken: [] }), rec('a'));
+  assert.equal(canon({ ...s, taken: ['나', '가'] }), canon({ ...s, taken: ['가', '나'] }));
+  assert.equal(decide(canon({ ...none, taken: ['가'] }), null, rec('a')), 'ask');
+  assert.equal(decide(canon({ ...none, planned: ['가'] }), null, rec('a')), 'ask');
+  assert.notEqual(canon({ ...s, planned: ['가'] }), canon({ ...s, taken: ['가'] }));
+});

@@ -67,3 +67,21 @@ test('기기 저장 실패 후 다시 추가해도 과목과 동기화 알림은
  assert.equal(vm.runInContext('state.courses.length',ctx),2);
  assert.deepEqual(events,['recordsaved']);
 });
+
+test('이수체계도: 과목 이름은 겹치지 않고 선수 과목은 더 앞 학기에 있음',()=>{
+ const ctx=vm.createContext({});
+ vm.runInContext(readFileSync('dist/curriculum.js','utf8').split('// --- 화면 연결')[0],ctx);
+ const list=vm.runInContext('curriculum',ctx),term=new Map(list.map(c=>[c.name,c.term]));
+ assert.equal(term.size,46);
+ assert.equal(new Set(list.map(c=>`${c.row},${c.term}`)).size,46);
+ for(const c of list){assert.ok(vm.runInContext('modules',ctx)[c.module]||['BSM','설계'].includes(c.module),c.name);for(const p of c.pre)assert.ok(term.get(p)<c.term,`${p} → ${c.name}`)}
+});
+test('수강 체크는 이전 기록에서 빈 목록, 저장 후 복원, 잘못된 형식은 거부',()=>{
+ assert.equal(vm.runInContext('state.taken.length',context(record)),0);
+ const ctx=context({...record,taken:['자료구조','자료구조','알고리즘']});
+ assert.equal(vm.runInContext('state.taken.join()',ctx),'자료구조,알고리즘');
+ ctx.payload={...record,taken:['자료구조'],planned:['자료구조','인공지능']};
+ assert.equal(vm.runInContext('normalize(payload).planned.join()',ctx),'인공지능');
+ ctx.payload={...record,planned:'인공지능'};assert.equal(vm.runInContext('valid(payload)',ctx),false);
+ for(const taken of ['자료구조',[1],null]){ctx.payload={...record,taken};assert.equal(vm.runInContext('valid(payload)',ctx),false)}
+});
