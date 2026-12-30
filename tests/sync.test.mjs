@@ -111,3 +111,7 @@ test('내용이 같으면 내부 번호나 순서가 달라도 묻지 않고, �
   assert.equal(decide(canon({ ...s, totalGoal: 120 }), null, rec('a', 'b')), 'ask');
   assert.equal(decide(canon({ ...s, planned: ['가'] }), null, rec('a', 'b')), 'ask');
 });
+test('계정에 NP로 남은 예전 기록은 F로 바뀐 기기 기록과 같은 것으로 본다', () => {
+  const s = JSON.parse(rec('a')), grade = g => ({ ...s, courses: [{ ...s.courses[0], grade: g }] });
+  assert.equal(decide(canon(grade('F')), null, JSON.stringify(grade('NP'))), 'push');
+});

@@ -1,5 +1,5 @@
 // 로그인 화면과 동기화를 잇는다. state, valid, normalize 같은 이름은 app.js가 만든 것이다.
-import { canon, createSync } from './sync.js?v=1374873c8bca';
+import { canon, createSync } from './sync.js?v=d3c2ad69f850';
 
 const cloud = await import('./cloud.js').catch(() => null); // 못 불러와도 기존 기능은 그대로 쓴다
 const dialogs = [$('coursedialog'), $('goalsdialog')];

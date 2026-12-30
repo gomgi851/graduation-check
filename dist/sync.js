@@ -8,7 +8,7 @@ export function canon(s) {
     totalGoal: s.totalGoal,
     goals: s.goals,
     courses: s.courses.map(({ id, name, category, credits, grade, year, semester, seasonal }) =>
-      ({ id, name, category, credits, grade, year, semester, seasonal })),
+      ({ id, name, category, credits, grade: grade === 'NP' ? 'F' : grade, year, semester, seasonal })),
     // 이수체계도에 표시한 과목이 없으면 빼서, 이 항목이 생기기 전의 기록과 같은 글자가 되게 한다.
     ...(s.taken?.length && { taken: [...s.taken].sort() }),
     ...(s.planned?.length && { planned: [...s.planned].sort() }),

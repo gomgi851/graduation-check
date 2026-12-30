@@ -23,7 +23,7 @@ const curriculum=[
 
 // --- 화면 연결: 테스트는 이 줄 위까지만 실행한다 ---
 function renderCurriculum(){
- const count=(list,year)=>curriculum.filter(c=>list.includes(c.name)&&(year===undefined||c.term>>1===year)).length;
+ const count=(list,year)=>curriculum.filter(c=>list.includes(c.name)&&c.term>>1===year).length;
  const text=year=>`수강 ${count(state.taken,year)} · 예정 ${count(state.planned,year)}`;
  document.querySelectorAll('[data-subject]').forEach(b=>{
   const name=b.dataset.subject,mark=state.taken.includes(name)?'taken':state.planned.includes(name)?'planned':'';
@@ -31,7 +31,6 @@ function renderCurriculum(){
   b.querySelector('.mark use').setAttribute('href',`#${mark||'taken'}`);
   b.setAttribute('aria-label',`${b.dataset.label}. ${{taken:'수강함',planned:'수강 예정'}[mark]??'표시 없음'}`)
  });
- document.getElementById('takencount').textContent=`전체 ${curriculum.length}과목 · ${text()}`;
  document.querySelectorAll('[data-year]').forEach(e=>{e.textContent=text(Number(e.dataset.year))})
 }
 {
@@ -39,6 +38,7 @@ function renderCurriculum(){
  const map=document.getElementById('map');
  // 키보드로는 학기 순서로 옮겨 다닌다.
  for(const c of [...curriculum].sort((a,b)=>a.term-b.term||a.row-b.row)){
+  const when=`${(c.term>>1)+1}학년 ${c.term%2+1}학기`;
   const b=document.createElement('button'),name=document.createElement('span');
   b.type='button';
   b.className='subject'+(c.module==='BSM'?' bsm':c.module==='설계'?' design':'');
@@ -46,7 +46,7 @@ function renderCurriculum(){
   b.style.cssText=`--term:${c.term};--row:${c.row}`+(modules[c.module]?`;--m:${modules[c.module]}`:'');
   const pre=c.pre.length?`선수 과목: ${c.pre.join(', ')}`:'';
   b.title=pre;
-  b.dataset.label=[c.name,`${(c.term>>1)+1}학년 ${c.term%2+1}학기`,c.module,pre].filter(Boolean).join(', ');
+  b.dataset.label=[c.name,when,c.module,pre].filter(Boolean).join(', ');
   name.textContent=c.name;
   b.append(name);
   const tag=document.createElement('small');
@@ -65,11 +65,30 @@ function renderCurriculum(){
   };
   map.append(b)
  }
+ // 휴대폰에서는 표를 옆으로 밀어 본다. 아래 막대로 학년을 옮기고 지금 보는 학년을 표시한다.
+ const nav=document.getElementById('yearnav'),scroller=document.querySelector('.mapscroll');
+ for(let i=0;i<4;i++){
+  const b=document.createElement('button');
+  b.type='button';
+  b.textContent=`${i+1}학년`;
+  b.onclick=()=>scroller.scrollTo({left:map.offsetWidth/4*i,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  nav.append(b)
+ }
+ const markYear=()=>{
+  if(!nav.getClientRects().length)return;
+  const {scrollLeft,scrollWidth,clientWidth}=scroller;
+  // 4학년은 끝까지 밀어도 왼쪽 끝에 오지 않는다.
+  const year=scrollLeft+clientWidth>=scrollWidth-2?3:Math.min(2,Math.round(scrollLeft/map.offsetWidth*4));
+  [...nav.children].forEach((b,i)=>i===year?b.setAttribute('aria-current','true'):b.removeAttribute('aria-current'))
+ };
+ scroller.addEventListener('scroll',markYear,{passive:true});
+ window.addEventListener('resize',markYear);
  const showView=()=>{
   const view=location.hash==='#curriculum'?'curriculum':'credits';
   document.querySelectorAll('[data-view]').forEach(e=>{e.hidden=e.dataset.view!==view});
   document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.hash===(view==='credits'?'#credits':'#curriculum')));
-  scrollTo(0,0)
+  scrollTo(0,0);
+  markYear()
  };
  window.addEventListener('hashchange',showView);
  showView()
