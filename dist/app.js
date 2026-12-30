@@ -289,6 +289,14 @@ $('opengoals').onclick=()=>{
  $('goal-total').focus()
 };
 $('openinfo').onclick=()=>$('infodialog').showModal();
+// 화면 밝기는 기기마다 따로 두고 기록에는 넣지 않는다.
+const showTheme=()=>$('theme').setAttribute('aria-checked',document.documentElement.dataset.theme==='dark');
+$('theme').onclick=()=>{
+ const dark=document.documentElement.dataset.theme!=='dark';
+ setTheme(dark);showTheme();
+ try{localStorage.setItem('graduation-theme',dark?'dark':'light')}catch{}
+};
+showTheme();
 $('infodialog').onclick=e=>{if(e.target===$('infodialog'))$('infodialog').close()};
 $('cancelgoals').onclick=()=>$('goalsdialog').close();
 $('goalsform').onsubmit=e=>{
