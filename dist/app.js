@@ -294,6 +294,8 @@ const showTheme=()=>$('theme').setAttribute('aria-checked',document.documentElem
 $('theme').onclick=()=>{
  const dark=document.documentElement.dataset.theme!=='dark';
  setTheme(dark);showTheme();
+ // 짧게 톡 눌러도 손잡이가 홈으로 들어갔다 나오는 것이 보이게 한다.
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches)$('theme').querySelector('i').animate({scale:[1,.78,1]},{duration:420,easing:'ease-out'});
  try{localStorage.setItem('graduation-theme',dark?'dark':'light')}catch{}
 };
 showTheme();

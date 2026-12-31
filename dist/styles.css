@@ -174,16 +174,23 @@ main { padding-bottom: 32px; display: grid; gap: 16px; font-variant-numeric: tab
 /* 설명 창: 왼쪽은 항목, 오른쪽은 한 줄 설명 */
 #infodialog { width: min(520px, calc(100% - 32px)); }
 #infodialog h2 { margin: 0; outline: none; font-size: var(--text-xl); }
-/* 화면 밝기 스위치: 파인 홈 안에서 둥근 손잡이가 움직인다 */
+/* 화면 밝기 스위치: 테두리 없이 파인 홈 안에서 손잡이가 눌리며 미끄러진다 */
 .infohead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.theme { position: relative; width: 60px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: #d3d9e6; box-shadow: inset 0 4px 8px rgb(52 62 88 / .55), inset 0 -2px 5px rgb(255 255 255 / .5), 0 0 0 3px #eef2f8, 0 2px 5px 2px rgb(60 74 104 / .3); }
+.theme { position: relative; width: 60px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: linear-gradient(#b7c2d3, #cfd8e4); box-shadow: inset 0 2px 5px rgb(44 58 86 / .32); transition: box-shadow .3s; }
+.theme:active:enabled { filter: none; }
 .theme::after { content: ""; position: absolute; inset: -6px; } /* 누르는 곳은 44px */
-.theme i { position: absolute; top: 3px; left: 3px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(#fff, #e6e9f1); box-shadow: inset 0 -2px 3px rgb(90 102 132 / .25), inset 0 1px 1px #fff, 0 4px 8px rgb(40 50 76 / .5); color: #6b7489; transition: transform .25s; }
-.theme .on { display: none; }
-[data-theme="dark"] .theme { background: #262834; box-shadow: inset 0 4px 9px rgb(0 0 0 / .65), 0 0 0 3px #3b4255, 0 0 0 4px rgb(255 255 255 / .09), 0 3px 6px 3px rgb(0 0 0 / .3); }
-[data-theme="dark"] .theme i { transform: translateX(28px); background: linear-gradient(#7c859e, #666f88); box-shadow: inset 0 1px 1px rgb(255 255 255 / .3), 0 4px 8px rgb(0 0 0 / .55); color: #e3e7f0; }
-[data-theme="dark"] .theme .on { display: block; }
-[data-theme="dark"] .theme .off { display: none; }
+/* 밤에만 홈 안쪽에 뜨는 별 */
+.theme::before { content: ""; position: absolute; inset: 0; opacity: 0; transform: translateX(8px); transition: opacity .3s, transform .4s; background: radial-gradient(circle at 12px 11px, #dfe8f6 1px, transparent 1.6px), radial-gradient(circle at 21px 20px, #dfe8f6 1.3px, transparent 1.9px), radial-gradient(circle at 26px 9px, #9fb0c9 .8px, transparent 1.4px); }
+.theme i { position: absolute; top: 3px; left: 3px; display: grid; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(#fff, #eef2f8); box-shadow: 0 2px 5px rgb(38 52 80 / .36); transition: transform .42s cubic-bezier(.34, 1.35, .5, 1), scale .15s; }
+.theme:active i { scale: .88; }
+.theme svg { grid-area: 1 / 1; place-self: center; transition: opacity .2s, transform .42s; }
+.theme .off { color: #b27a0c; }
+.theme .on { color: #2c3950; opacity: 0; transform: rotate(-90deg) scale(.4); }
+[data-theme="dark"] .theme { background: linear-gradient(#10141d, #1d2432); box-shadow: inset 0 2px 5px rgb(0 0 0 / .55); }
+[data-theme="dark"] .theme::before { opacity: 1; transform: none; }
+[data-theme="dark"] .theme i { transform: translateX(28px); background: linear-gradient(#f3f7fd, #c9d7ea); box-shadow: 0 2px 5px rgb(0 0 0 / .5); }
+[data-theme="dark"] .theme .on { opacity: 1; transform: none; }
+[data-theme="dark"] .theme .off { opacity: 0; transform: rotate(90deg) scale(.4); }
 #infodialog h3 { margin-top: 20px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); font-size: var(--text-m); font-weight: 800; }
 #infodialog dl > div { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding-block: 8px; border-bottom: 1px solid var(--line); }
 #infodialog dl > div:last-child { border-bottom: 0; }
@@ -509,5 +516,5 @@ dialog [role="alert"]:not(:empty) { margin-bottom: 12px; font-size: var(--text-s
   input:not([type="checkbox"], [type="radio"]), select { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; }
+  *, *::before { transition: none !important; }
 }
