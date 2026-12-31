@@ -15,7 +15,7 @@
 function setTheme(dark){document.documentElement.dataset.theme=dark?'dark':'light';document.querySelector('[name="theme-color"]').content=dark?'#232938':'#d3dde8'}
 try{setTheme(localStorage.getItem('graduation-theme')==='dark')}catch{}
 </script>
-<link rel="stylesheet" href="styles.css?v=82bc92ac49bb">
+<link rel="stylesheet" href="styles.css?v=c3d6359ba0a5">
 </head>
 <body>
 <header class="topbar glass">
@@ -131,7 +131,7 @@ try{setTheme(localStorage.getItem('graduation-theme')==='dark')}catch{}
 <dialog id="infodialog" aria-labelledby="infotitle">
   <form method="dialog">
     <div class="infohead"><h2 id="infotitle" tabindex="-1" autofocus>사용 설명</h2>
-      <button type="button" class="theme" id="theme" role="switch" aria-label="다크 모드"><span class="off" aria-hidden="true">LIGHT<br>MODE</span><span class="on" aria-hidden="true">DARK<br>MODE</span><i aria-hidden="true"><svg class="off" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg><svg class="on" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"><path d="M10 3.500a9 9 0 1 0 10.500 11.700A8 8 0 0 1 10 3.500z"/><path d="M16.500 6.500l.7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7zM20.500 3l.4 1.100 1.100.4-1.100.4-.4 1.100-.4-1.100-1.100-.4 1.100-.4z" fill="currentColor" stroke="none"/></svg></i></button></div>
+      <button type="button" class="theme" id="theme" role="switch" aria-label="다크 모드"><i aria-hidden="true"><svg class="off" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"><circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M4.900 4.900l1.800 1.800M17.300 17.300l1.800 1.800M4.900 19.100l1.800-1.800M17.300 6.700l1.800-1.800"/></svg><svg class="on" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linejoin="round"><path d="M10 3.500a9 9 0 1 0 10.500 11.700A8 8 0 0 1 10 3.500z"/><path d="M16.500 6.500l.7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7zM20.500 3l.4 1.100 1.100.4-1.100.4-.4 1.100-.4-1.100-1.100-.4 1.100-.4z" fill="currentColor" stroke="none"/></svg></i></button></div>
     <h3>학점 관리</h3>
     <dl>
       <div><dt>남은 학점</dt><dd>총 학점·분류별 부족분 중 큰 값</dd></div>
